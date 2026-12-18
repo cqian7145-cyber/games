@@ -1,23 +1,44 @@
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
+import { upgrade, built, trainingLimit, odds, tableView, sharedAction, diceAction } from './companions.js'
 export const name=i=>heroes[i].name
 function check(ok,msg='无效操作'){if(!ok)throw Error(msg)}
 function str(s,n){check(typeof s==='string'&&s.trim().length>0&&s.length<=n,'请填写完整，内容需在 '+n+' 字内');return s.trim()}
 export function fresh(){
- return {schema:1,rev:0,players:heroes.map(h=>({id:h.id,city:h.home,stats:h.values.slice(),xp:0,silver:2680,trip:null,reads:{},stars:[],bag:[],titles:[],bonds:[0,0,0,0,0,0],daily:{},visits:[h.home]})),
- articles:structuredClone(tales),versions:[],events:[{type:'旧事',date:'2026-08',cast:[0,2],text:'八月酒局 · 酒仙与陈氏的一桩未解旧案'}],requests:[],gathered:false}
+ return upgrade({schema:1,rev:0,players:heroes.map(h=>({id:h.id,city:h.home,stats:h.values.slice(),xp:0,silver:2680,trip:null,reads:{},stars:[],bag:[],titles:[],bonds:[0,0,0,0,0,0],daily:{},visits:[h.home]})),
+ articles:structuredClone(tales),versions:[],events:[{type:'旧事',date:'2026-08',cast:[0,2],text:'八月酒局 · 酒仙与陈氏的一桩未解旧案'}],requests:[],gathered:false})
+}
+export function publicArchive(s){
+ // This downloadable copy is not a database restore point.
+ const {letters,tables,innSeen,cupTimes,lastCup,...archive}=s
+ return {...archive,redacted:true}
 }
 export function view(s,id){
- return {...s,versions:id===0?s.versions:[],requests:s.requests.filter(r=>r.to===id||r.from===id),articles:s.articles.filter(a=>a.status==='published'||id===0||a.author===id),
+ return {...s,letters:(s.letters||[]).filter(l=>l.from===id||l.to===id),tables:(s.tables||[]).map(t=>tableView(t,id)),versions:id===0?s.versions:[],requests:s.requests.filter(r=>r.to===id||r.from===id),articles:s.articles.filter(a=>a.status==='published'||id===0||a.author===id),
  players:s.players.map(p=>p.id===id?p:{...p,stars:[],reads:{},daily:{}})}
 }
 export function inTown(p,c){return !p.trip&&p.city===c}
+export const journeyTitle='踏遍九州'
+export function visitedCities(p){
+ // Preserve the order of first arrivals. The starting city is always the first seal.
+ return [...new Set([heroes[p.id].home,...p.visits].filter(i=>Number.isInteger(i)&&cities[i]))]
+}
 export function advance(s,now){
  const news=[]
  for(const p of s.players)if(p.trip&&now>=p.trip.end){
   const {to,end,find}=p.trip;p.trip=null;p.city=to;p.xp+=10;p.silver+=find
-  if(!p.visits.includes(to))p.visits.push(to)
-  const text=name(p.id)+' 抵达'+cities[to].name+(find?'，途中护送商队得银 '+find+' 两':'')
-  news.push(text);s.events.unshift({date:day(end),text,cast:[p.id],type:'行旅'})
+  const first=!p.visits.includes(to)
+  if(first)p.visits.push(to)
+  const text=name(p.id)+' 抵达'+cities[to].name+(first?'，山河图鉴收录「'+cities[to].name+'」':'')+(find?'，途中护送商队得银 '+find+' 两':'')
+  news.push(text);s.events.unshift({date:day(end),text,cast:[p.id],type:'行旅',city:to})
+ }
+ // Check old saves as well as new arrivals, even if a different player triggered sync.
+ for(const p of s.players){
+  if(p.titles.includes(journeyTitle)||visitedCities(p).length!==cities.length)continue
+  p.titles.push(journeyTitle)
+  const last=s.events.find(e=>e.type==='行旅'&&e.city!=null&&e.cast.includes(p.id))
+  const text=name(p.id)+' 集齐山河三十二印，获称号「'+journeyTitle+'」'
+  s.events.unshift({date:last?.date??day(now),type:'成就',cast:[p.id],award:journeyTitle,text})
+  news.push(text)
  }
  if(!s.gathered&&s.players.every(p=>inTown(p,2))){
   s.gathered=true
@@ -30,7 +51,7 @@ export function advance(s,now){
 }
 export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  check(Number.isInteger(id)&&heroes[id]&&q&&typeof q.type==='string')
- const s=structuredClone(source),arrived=advance(s,now),p=s.players[id],date=day(now)
+ const s=upgrade(structuredClone(source)),arrived=advance(s,now),p=s.players[id],date=day(now)
  const admin=id===0, h=heroes[id],a=s.articles.find(t=>t.id===q.id), other=s.players.find(x=>x.id===q.to&&x!==p)
  const uid=()=>now.toString(36)+'-'+s.rev+'-'+id
  const pub=()=>check(a&&a.status==='published','本篇尚未刊行')
@@ -43,17 +64,27 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  let msg=arrived||''
  switch(q.type){
  case 'sync':return {s,msg}
+ case 'raise':{
+   s.cupTimes??={}
+   check(!s.cupTimes[id]||now-s.cupTimes[id]>=5500,'且慢饮，稍候再举杯')
+   s.cupTimes[id]=now
+   s.lastCup={id,at:now}
+   break}
+ case 'collect':case 'donate':case 'letter':case 'openLetter':
+   msg=sharedAction(s,id,q,now,uid);break
+ case 'seat':case 'roll':case 'bid':case 'open':case 'leave':
+   msg=diceAction(s,id,q,now,uid,rand);break
  case 'train':{
-   check([0,1,2].includes(q.skill));once('train',3)
+   check([0,1,2].includes(q.skill));once('train',trainingLimit(s))
    const i=[0,4,1][q.skill]
-   msg=h.skills[q.skill]+'精进，'+gain(i,15,10);record('修炼',h.name+' 修习'+h.skills[q.skill])
+   msg=h.skills[q.skill]+'精进，'+gain(i,built(s,'library')?17:15,10);record('修炼',h.name+' 修习'+h.skills[q.skill])
    break}
  case 'festival':{
    const f=festival(date);check(f);once('fest');p.silver+=88;p.bag.push(f+'纪念笺');msg=f+'安康，领取 88 两与纪念笺';record('节庆',h.name+' 领取'+f+'纪念笺');break}
  case 'start':{
    free();const c=cities[q.city];check(c&&c.id===q.city&&c.id!==p.city&&p.xp>=c.need&&Number.isInteger(q.mode)&&travel[q.mode])
    const {cost,duration}=fare(p.city,c.id,q.mode);pay(cost)
-   p.trip={to:c.id,start:now,end:now+duration*1000,mode:q.mode,find:rand()<.45?60:0}
+   p.trip={to:c.id,start:now,end:now+duration*1000,mode:q.mode,find:(rand()<.45?60:0)+(built(s,'escort')?120:0)}
    msg=travel[q.mode]+'启程，前往'+c.name;record('行旅',h.name+' 自'+cities[p.city].name+msg);break}
  case 'back':{
    check(p.trip,'已到城中');p.trip=null;msg='已折返，路费不退';record('行旅',h.name+' 折返'+cities[p.city].name);break}
@@ -62,8 +93,8 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    break}
  case 'choose':{
    const e=encounters[p.encounter];check(e&&[0,1].includes(q.choice));const i=e[3+2*q.choice]
-   const success=rand()*110<p.stats[i]+(id===4?12:id===2&&i===1?15:0)
-   msg=(success?'奇遇得胜，':'虽败有悟，')+gain(i,success?25:8,success?48:0)
+   const success=rand()<odds(p,i)
+   msg=(success?'奇遇得胜，':'虽败有悟，')+gain(i,success?25:8,success?(built(s,'inn')?96:48):0)
    record('奇遇',h.name+' 于'+cities[p.city].name+'遭遇「'+e[0]+'」，'+e[2+2*q.choice]+(success?'得胜':'惜败'));p.encounter=null;break}
  case 'dream':{
    const hr=(new Date(now).getUTCHours()+8)%24;check(id===5&&(hr>=20||hr<6),'梦境只在夜间开启')
@@ -78,11 +109,11 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    free();check(other&&inTown(other,p.city),'需要两人同城');check(Number.isInteger(q.act)&&acts[q.act]);once('act'+q.to+'-'+q.act)
    let extra='',i=[3,0,6,1,6][q.act]
    if(q.act===2){pay(30);other.bag.push(h.name+'赠的同心结')}
-   if(q.act===1){const win=p.stats[0]+rand()*35>other.stats[0]+rand()*35;extra='，'+(win?h.name:name(q.to))+'胜出';other.xp+=8;if(id===1)other.stranger=now+600000}
-   if(q.act===3)other.silver+=30
+   if(q.act===1){const win=p.stats[0]+rand()*35>other.stats[0]+rand()*35;extra='，'+(win?h.name:name(q.to))+'胜出';other.xp+=8;if(built(s,'arena')){other.xp+=10;p.xp+=10}if(id===1)other.stranger=now+600000}
+   if(q.act===3)other.silver+=built(s,'escort')?110:30
    p.bonds[q.to]+=5;other.bonds[id]+=5;other.xp+=5
    const line=h.name+' 与'+name(q.to)+acts[q.act]+extra
-   msg=line+' · 羁绊 +5 · '+gain(i,20,q.act===3?60:0);record('同城',line,[id,q.to]);break}
+   msg=line+' · 羁绊 +5 · '+gain(i,20,q.act===3?(built(s,'escort')?140:60):0);record('同城',line,[id,q.to]);break}
  case 'invite':{
    pub();check(other&&a.task&&!a.assist[id]&&!s.requests.some(x=>x.from===id&&x.article===a.id&&x.rev===a.rev&&!x.done),'已发出邀请或已获协助')
    s.requests.unshift({id:uid(),article:a.id,from:id,to:q.to,rev:a.rev,date});msg='已飞鸽传书给'+name(q.to);break}
@@ -116,7 +147,7 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    check(!others.some(x=>x.issue===a.issue),'同年同栏目已有此回，请修改期号')
    a.status='published';a.published=now;a.rev++;s.versions.push(structuredClone(a));msg='已刊行，收入《'+volume(a.date.slice(0,4))+'》';break}
  case 'withdraw':{
-   check(a&&(admin||a.author===id&&a.status==='pending'),'仅史官可撤回已刊文章')
+   check(a&&!a.system&&(admin||a.author===id&&a.status==='pending'),'仅史官可撤回已刊文章')
    if(a.status==='published')s.versions.push(structuredClone(a))
    a.status='draft';a.rev++;s.requests=s.requests.filter(x=>x.article!==a.id||x.done);msg='已退回草稿，旧刊保留在史官备份';break}
  case 'read':pub();p.reads[a.id]=a.rev;break

@@ -9,7 +9,7 @@ function Issue({a}){return <small>{volume(+a.date.slice(0,4))} · {a.issue?'第'
 export function Reading({a}){
  return <><div className="between"><Issue a={a}/><em className="stamp">鳗门官报</em></div>
  {a.art!=null&&<img className="illustration" alt="" src={'/tale'+a.art+'.webp'}/>}
- <h2 className="story-title">{a.title||'无题'}</h2><small className="center">执笔　{name(a.author)}　·　{a.date}</small>
+ <h2 className="story-title">{a.title||'无题'}</h2><small className="center">执笔　{a.system?'总舵':name(a.author)}　·　{a.date}</small>
  <Body html={a.html}/></>
 }
 export function Book(ctx){
@@ -30,7 +30,7 @@ export function Book(ctx){
  const a=all.find(a=>a.id===arg)
  if(!a)return <p>这篇文章已撤回。</p>
  const votes=Object.values(a.votes),v=a.votes[me],sent=s.requests.some(r=>r.from===me&&r.article===a.id&&r.rev===a.rev&&!r.done)
- const edit=admin||a.author===me
+ const edit=!a.system&&(admin||a.author===me)
  return <><Reading a={a}/>
  {a.status==='published'&&<>
  <div className="buttons engagement">

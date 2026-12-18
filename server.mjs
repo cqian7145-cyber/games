@@ -4,7 +4,7 @@ import {randomBytes,createHash,timingSafeEqual} from 'node:crypto'
 import {readFileSync,writeFileSync,existsSync,mkdirSync,statSync,copyFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
-import {dispatch,fresh,view} from './src/game.js'
+import {dispatch,fresh,view,publicArchive} from './src/game.js'
 import {compose} from './src/scribe.js'
 import {heroes} from './src/lore.js'
 const root=fileURLToPath(new URL('./dist/',import.meta.url)),data=path.resolve(process.env.MANMEN_DATA||'private-data')
@@ -27,15 +27,16 @@ if(!preview){
  game=saved?JSON.parse(saved.body):fresh()
  if(process.argv[2]==='--restore'){
   const restored=JSON.parse(readFileSync(process.argv[3],'utf8'))
-  if(restored.schema!==1||restored.players.length!==6||!restored.versions||!restored.articles||!restored.requests||!restored.events)throw Error('备份格式错误')
+  if(restored.redacted||restored.schema!==1||restored.players.length!==6||!restored.versions||!restored.articles||!restored.requests||!restored.events)throw Error('备份格式错误')
   writeFileSync(path.join(data,'pre-restore-'+Date.now()+'.json'),JSON.stringify(game),{flag:'wx',mode:0o600})
   db.prepare('INSERT OR REPLACE INTO game VALUES(1,?)').run(JSON.stringify(restored));db.close();console.log('恢复成功，请重新启动');process.exit()
  }
  console.log('六人独立口令仅保存在 '+file+'，请分别私下交给本人。')
 }
+const innSeen={}
 function play(id,q){
  if(q.type==='sync'&&game.rev===q.rev&&!game.players.some(x=>x.trip?.end<=Date.now()))return {same:true,time:Date.now()}
- if(q.type==='backup'){if(id!==0)throw Error('仅史官可操作');return {backup:game}}
+ if(q.type==='backup'){if(id!==0)throw Error('仅史官可操作');return {backup:publicArchive(game)}}
  const r=dispatch(game,id,q)
  if(r.s.rev!==game.rev){
   const day=new Date().toISOString().slice(0,10)
@@ -81,10 +82,17 @@ createServer(async(req,res)=>{
     session.lastAI=Date.now()
     return reply(200,{draft:await compose(q.notes,{url:process.env.SCRIBE_URL,key:process.env.SCRIBE_KEY,model:process.env.SCRIBE_MODEL})})
    }
-   if(uri==='/api/play')return reply(200,play(session.id,q))
+   if(uri==='/api/play'){
+    const result=play(session.id,q)
+    if(q.type==='sync'&&q.inn===true){
+     innSeen[session.id]=Date.now()
+     result.seen=innSeen
+    }
+    return reply(200,result)
+   }
   }
   if(!preview&&uri==='/gate.js'){res.setHeader('Content-Type','text/javascript');return res.end(readFileSync(new URL('./gate.js',import.meta.url)))}
-  if(!preview&&!auth&&uri!=='/manifest.webmanifest'&&!/^\/icon\d+.png$/.test(uri)){
+  if(!preview&&!auth&&uri!=='/world.webp'&&uri!=='/ink0.png'&&uri!=='/manifest.webmanifest'&&!/^\/icon\d+.png$/.test(uri)){
    if(uri!=='/'&&uri!=='/index.html')return reply(401,{error:'请先登录'})
    res.setHeader('Content-Type',mime['.html']);return res.end(gate)
   }

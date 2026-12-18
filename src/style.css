@@ -84,7 +84,7 @@ nav .active:after{content:'';position:absolute;top:-4px;left:calc(50% - 5px);wid
 @media(max-aspect-ratio:1/1){
  .panorama{background-size:cover}
  .town{width:min(27vw,21vh)}
- .t0{top:30%!important}.t1{top:23%!important}.t2{left:29%!important;top:61%!important}.t3{left:72%!important;top:55%!important}
+
  .minor{width:70px}
  .calligraphy{top:4%;left:4%}.calligraphy img{width:min(6.5vw,4vh)}.calligraphy .date{font-size:14px;letter-spacing:1px}.calligraphy .seal{display:none}
  .pips{display:none}.map-buttons{top:4%}
@@ -111,7 +111,7 @@ nav .active:after{content:'';position:absolute;top:-4px;left:calc(50% - 5px);wid
 @media(max-width:550px) and (orientation:portrait){
  :root{--pad:16px;--bar:68px}
  .town:not(.minor){width:min(34vw,18vh)}
- .t0{top:32%!important;left:24%!important}.t1{top:20%!important;left:63%!important}.t3{top:53%!important;left:75%!important}
+
  .calligraphy{gap:3px;top:3%}.calligraphy img{width:clamp(23px,6.5vw,32px)}.calligraphy .date{font-size:12px}
  .map-buttons{top:3.5%}.zoom button,.dial{width:34px;height:34px}
  .mission{padding:10px 14px 10px 10px}.mission b{letter-spacing:2px}.adventure{width:74px}
@@ -121,9 +121,8 @@ nav .active:after{content:'';position:absolute;top:-4px;left:calc(50% - 5px);wid
  :root{--bar:60px;--foot:60px}
  .mission-icon,.pips{display:none}.mission{padding:9px 15px}.mission b{font-size:20px}.mission small{display:none}
  .adventure{width:62px}.map-buttons{gap:9px}.calligraphy img{max-width:38px}
- .t2{top:59%!important}
+
 }
 @media(max-height:510px){
- :root{--bar:48px;--foot:48px}.identity .face{width:31px}.identity small,.calligraphy .date,.calligraphy .seal,.mission span span{display:none}.calligraphy img{width:30px}.town:not(.minor){width:19vh}.residents .face{width:24px}.plaque{font-size:15px;padding:4px 13px}.residents{top:calc(71% + 25px)}.t2{top:65%!important}.map-buttons{display:flex}.zoom{display:flex}.zoom button+button{border:none}.adventure{width:52px}nav button{flex-direction:row;font-size:16px}nav svg{width:22px}
+ :root{--bar:48px;--foot:48px}.identity .face{width:31px}.identity small,.calligraphy .date,.calligraphy .seal,.mission span span{display:none}.calligraphy img{width:30px}.town:not(.minor){width:19vh}.residents .face{width:24px}.plaque{font-size:15px;padding:4px 13px}.residents{top:calc(71% + 25px)}.map-buttons{display:flex}.zoom{display:flex}.zoom button+button{border:none}.adventure{width:52px}nav button{flex-direction:row;font-size:16px}nav svg{width:22px}
 }
-

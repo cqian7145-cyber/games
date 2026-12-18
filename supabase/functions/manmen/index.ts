@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.112.3'
 import {compose} from './scribe.js'
-import { dispatch, fresh, view } from './game.js'
+import { dispatch, fresh, view, publicArchive } from './game.js'
 const db=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false}})
 const bucket=db.storage.from('manmen-images')
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS'}
@@ -45,9 +45,21 @@ Deno.serve(async req=>{
    const old=row.body||fresh()
    if(q.type==='backup'){
     if(id!==0)throw Error('仅史官可操作')
-    return json({backup:await images(old,false)})
+    return json({backup:await images(publicArchive(old),false)})
    }
-   if(q.type==='sync'&&q.rev===old.rev&&!old.players.some((p:any)=>p.trip&&p.trip.end<=Date.now()))return json({same:true,time:Date.now()})
+   // Only a bound account can refresh its own place. Use the existing world CAS
+   // without bumping the gameplay revision or repacking illustrations for heartbeats.
+   const inInn=q.type==='sync'&&q.inn===true
+   const seen=inInn?{...old.innSeen}:undefined
+   if(seen&&Date.now()-(seen[id]||0)>=18000){
+    seen[id]=Date.now()
+    const {data:changed,error:pingError}=await db.from('mm_world').update({body:{...old,innSeen:seen},rev:row.rev+1}).eq('id',1).eq('rev',row.rev).select('id')
+    if(pingError)throw Error('酒楼席位同步失败')
+    if(!changed.length)continue
+    old.innSeen=seen
+    row.rev++
+   }
+   if(q.type==='sync'&&q.rev===old.rev&&!old.players.some((p:any)=>p.trip&&p.trip.end<=Date.now()))return json({same:true,seen,time:Date.now()})
    const {s,msg,id:article}=dispatch(old,id,q)
    if(s.rev!==old.rev||!row.body){
     await images(s,true)
@@ -57,7 +69,7 @@ Deno.serve(async req=>{
    }
    const visible=view(s,id)
    visible.versions=[]
-   return json({s:await images(visible,false),msg,article,me:id,time:Date.now()})
+   return json({s:await images(visible,false),seen,msg,article,me:id,time:Date.now()})
   }
   throw Error('其他侠客刚刚更新，请重试')
  }catch(e){return json({error:e instanceof Error?e.message:'行动失败'})}

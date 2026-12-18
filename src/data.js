@@ -1,4 +1,5 @@
 import {fresh,dispatch,view} from './game'
+import {cities} from './lore'
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY
 let remoteRev,db,client,mode='local',id=Number(localStorage.getItem('hero'))||0
 export const isLocal=()=>mode==='local'
@@ -63,7 +64,7 @@ export async function send(q){
     if(q.type==='backup'){value={backup:state};return}
     if(q.type==='restore'){
      const v=q.backup
-     if(v?.schema!==1||v.players?.length!==6||!Array.isArray(v.events)||!Array.isArray(v.articles)||!Array.isArray(v.versions)||!v.players.every((p,i)=>p.id===i&&p.stats?.length===8&&p.city>=0&&p.city<16&&p.daily&&p.bag&&p.reads&&p.visits&&p.bonds&&p.stars&&p.titles)||!v.articles.every(a=>a.author>=0&&a.author<6&&typeof a.html==='string'&&a.comments&&a.cheers&&a.cast&&a.date))throw Error('备份格式无效')
+     if(v?.schema!==1||v.redacted||v.players?.length!==6||!Array.isArray(v.events)||!Array.isArray(v.articles)||!Array.isArray(v.versions)||!v.players.every((p,i)=>p.id===i&&p.stats?.length===8&&Number.isInteger(p.city)&&cities[p.city]&&(!p.trip||cities[p.trip.to])&&p.daily&&p.bag&&p.reads&&Array.isArray(p.visits)&&p.bonds&&p.stars&&p.titles)||!v.articles.every(a=>a.author>=0&&a.author<6&&typeof a.html==='string'&&a.comments&&a.cheers&&a.cast&&a.date))throw Error('备份格式无效')
      store.put(state,'before-restore');state=v;q={type:'sync'};store.put(state,'current')
     }
     const {s,msg,id:article}=dispatch(state,id,q)
@@ -77,4 +78,3 @@ export async function askScribe(notes){if(isLocal())throw Error('请先配置联
 export function download(filename,data,type='application/json'){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
-
