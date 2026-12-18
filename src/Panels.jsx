@@ -1,10 +1,11 @@
+import {Livelihood,Personal} from './Livelihood'
 import React,{useState} from 'react'
 import {heroes,cities,stats,day,level,festival,encounters,quests,acts,travel,fare,chapter} from './lore'
 import {inTown,name} from './game'
 import {Face,Label,clock} from './ui'
 import {MapPin,LockKeyhole,Swords,ScrollText,Mail,Castle,Feather,Medal,Backpack,BookOpen} from 'lucide-react'
 import {isLocal,logout,modeName,download,send} from './data'
-import {built,trainingLimit,odds} from './companions'
+import {built,odds} from './companions'
 import {Mailbox,Art,scene} from './Scrolls'
 import {Guild,Headquarters} from './Guild'
 import {Atlas,Pavilion} from './Atlas'
@@ -19,6 +20,7 @@ export function Panels(ctx){
  const at=x=>x.trip?'前往'+cities[x.trip.to].name:cities[x.city].name
  const row=h=><button key={h.id} className="row" onClick={()=>go('hero',h.id)}><Face id={h.id}/><span><b>{h.name}{h.id===me?' · 我':''}</b><small>{h.alias}　Lv.{level(s.players[h.id])}</small></span><small>{at(s.players[h.id])}</small></button>
  if(['build','site','eras','merit'].includes(kind))return <Guild {...ctx}/>
+ if(kind==='work')return <Livelihood {...ctx}/>
  if(kind==='dice')return <Tavern {...ctx}/>
  if(['letter','write'].includes(kind))return <Mailbox {...ctx}/>
  if(kind==='settings')return <>
@@ -28,7 +30,7 @@ export function Panels(ctx){
  <Label>史册保管</Label><p>{isLocal()?'清除浏览器数据或更换设备会丢失本机进度。请定期导出并另存一份。':'史官导出的门派档案不含私人书信和酒桌，完整备份需在服务端保管。'}</p>
  {(isLocal()||me===0)&&<div className="buttons"><button className="btn" onClick={async()=>{try{const r=await send({type:'backup'});download('鳗门全卷-'+date+'.json',JSON.stringify(r.backup))}catch(e){notify(e.message)}}}>{isLocal()?'导出完整备份':'导出门派档案'}</button>
  {isLocal()&&<label className="btn line">恢复备份<input type="file" hidden accept=".json" onChange={async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(confirm('恢复将替换本机全部游戏进度和文稿，确定继续？')&&await run({type:'restore',backup:b}))reset()}catch{notify('无法读取备份文件')}}}/></label>}</div>}
- <Label>安装到手机</Label><p>在 HTTPS 网站上，用 iPhone 的 Safari 打开分享菜单，选择“添加到主屏幕”。Android 可在 Chrome 菜单选择“安装应用”或“添加到主屏幕”。</p><small>虚假的鳗 · 内部版 2.3　{date} · 东八区</small></>
+ <Label>安装到手机</Label><p>在 HTTPS 网站上，用 iPhone 的 Safari 打开分享菜单，选择“添加到主屏幕”。Android 可在 Chrome 菜单选择“安装应用”或“添加到主屏幕”。</p><small>虚假的鳗 · 内部版 2.4　{date} · 东八区</small></>
  if(kind==='album')return <Album {...ctx}/>
  if(kind==='print')return <Print {...ctx}/>
  if(kind==='atlas')return <Atlas {...ctx}/>
@@ -40,13 +42,13 @@ export function Panels(ctx){
   {p.visits.includes(c.id)?<button className="album-link" onClick={()=>go('print',c.id)}>已收录 · {c.name}<span>赏纪念画 ›</span></button>:<small className="center">首次抵达自动获得{c.name}印章与纪念画</small>}
   {local&&<div className="buttons"><button className="btn line" onClick={()=>go('dice')}>酒馆 · 五骰酒令</button><button className="btn line" onClick={()=>go('write')}>寄出家书</button></div>}
   {c.id===2&&<button className="btn line" onClick={()=>go('build')}>总舵 · 门派共建</button>}
-  {locked?<p>尚需 {c.need-p.xp} 修为解锁。可在侠客页修炼武学。</p>:p.trip?<><Label>前往{at(p).slice(2)} · {clock(p.trip.end-now)}</Label><progress max={1} value={1-(p.trip.end-now)/(p.trip.end-p.trip.start)}/><button className="btn line" onClick={()=>{if(confirm('中途折返不退路费，确定折返？'))run({type:'back'})}}>折返</button></>:local?<div className="buttons"><button className="btn" onClick={async()=>{if(await run({type:'seek'}))go('encounter')}}>探索奇遇</button><button className="btn line" onClick={()=>go('atlas')}>前往他城</button></div>:<>
+  {locked?<p>尚需 {c.need-p.xp} 修为解锁。可通过走镖、聚义或奇遇积累修为。</p>:p.trip?<><Label>前往{at(p).slice(2)} · {clock(p.trip.end-now)}</Label><progress max={1} value={1-(p.trip.end-now)/(p.trip.end-p.trip.start)}/><button className="btn line" onClick={()=>{if(confirm('中途折返不退路费，确定折返？'))run({type:'back'})}}>折返</button></>:local?<div className="buttons"><button className="btn" onClick={async()=>{if(await run({type:'seek'}))go('encounter')}}>探索奇遇</button><button className="btn line" onClick={()=>go('atlas')}>前往他城</button></div>:<>
   <Label>{cities[p.city].name} 至 {c.name}</Label>
   <div className="buttons">{travel.map((m,i)=><button className={'chip '+(i===mode?'selected':'')} key={m} onClick={()=>setMode(i)}>{m}</button>)}</div>
   <p>行程 {fee.duration/3600} 小时 · {fee.cost} 两　<small>离线也会赶路</small></p>
   <button className="btn" onClick={async()=>{if(await run({type:'start',mode,city:arg}))reset()}}>即刻启程</button></>}
   <Label>城中侠客 · {guests.length}</Label>{guests.map(x=>row(heroes[x.id]))}{!guests.length&&<p>此地暂无兄弟驻留。</p>}
-  {c.id===3&&<button className="btn line" onClick={()=>go('editor')}>进入春秋书院</button>}{c.id===2&&<button className="btn line" onClick={()=>go('gather')}>醉仙楼 · 归筑之约</button>}</>
+  {local&&<button className="btn line" onClick={()=>go('work','escort')}>城中镖局</button>}{c.id===3&&<button className="btn line" onClick={()=>go('editor')}>进入春秋书院</button>}{c.id===2&&<button className="btn line" onClick={()=>go('gather')}>醉仙楼 · 归筑之约</button>}</>
  }
  if(kind==='hero'){
   const h=heroes[arg],self=me===arg,x=s.players[arg]
@@ -54,8 +56,7 @@ export function Panels(ctx){
   <p>修为 {x.xp}　银两 {x.silver}　{now<x.stranger?'暂为陌生人':x.trip?'旅途中':x.titles.at(-1)||'初入江湖'}</p><progress max="100" value={x.xp%100}/>
   {self&&<button className="album-link" onClick={()=>go('album')}>九州山河图鉴<span>{visitedCities(p).length} / {cities.length} 枚 ›</span></button>}
   {!self&&<><button className="btn" onClick={()=>go('write',arg)}>飞鸽传书</button><Label>兄弟羁绊 · {p.bonds[arg]}</Label>{inTown(x,p.city)&&!p.trip?<div className="buttons">{acts.map((act,i)=><button key={act} className="chip" disabled={today['act'+arg+'-'+i]>0} onClick={()=>run({type:'interact',act:i,to:arg})}>{act}{i===2?' · 30 两':''}</button>)}</div>:<button className="btn" onClick={()=>go('city',x.trip?.to??x.city)}>前往拜访</button>}</>}
-  <Label>独门武学{self?' · 今日可练 '+(trainingLimit(s)-(today.train||0))+' 次':''}</Label>
-  <div className="buttons">{h.skills.map((skill,i)=><button key={i} className="chip" disabled={!self||today.train>=trainingLimit(s)} onClick={()=>run({type:'train',skill:i})}>{skill}{self&&<small>修炼 · {stats[[0,4,1][i]]}</small>}</button>)}</div>
+  <Personal {...{x,self,go}}/>
   <Label>江湖属性</Label><div className="stats">{stats.map((v,i)=><div key={i}><span>{v}</span><progress max="100" value={x.stats[i]}/><b>{x.stats[i]}</b></div>)}</div>
   <Label>天赋 · {h.talent}</Label><p>{h.bonus}</p>{self&&arg===5&&<button className="btn" onClick={()=>run({type:'dream'})}>进入九月梦境</button>}
   <p>专属剧情　{h.story}</p><Label>行囊与称号</Label><p>{[...x.titles,...x.bag].join(' · ')||'行囊尚空，参与章回可得纪念信物。'}</p>

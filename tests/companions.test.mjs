@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh,dispatch,view,annual,publicArchive} from '../src/game.js'
 import {cities} from '../src/lore.js'
-import {stage,buildings,turnKey,matches,trainingLimit} from '../src/companions.js'
+import {stage,buildings,turnKey,matches} from '../src/companions.js'
 const now=Date.parse('2026-12-18T12:00:00+08:00')
-const act=(s,id,type,data={},rand=()=>.25,time=now)=>dispatch(s,id,{type,...data},time,rand).s
+const act=(s,id,type,data={},rand=()=>.25,time=now)=>dispatch(s,id,{type,sequence:s.players[id].sequence,...data},time,rand).s
 const play=(s,id,type,data={},rand,time)=>act(s,id,type,{table:s.tables[0].id,turn:turnKey(s.tables[0]),...data},rand,time)
 function table(n){
  let s=act(fresh(),0,'seat',{bots:0})
@@ -30,8 +30,8 @@ test('多人共建，同一建筑竣工一次，自动刊诏与首功入册，�
  assert.throws(()=>act(s,1,'collect'))
  const give=(id,resource,amount)=>act(s,id,'donate',{building:'library',resource,amount})
  for(const n of [-1,.2,0,NaN,3000])assert.throws(()=>give(1,'silver',n))
- assert.throws(()=>give(1,'wood',7))
- s=give(1,'wood',6);s=give(1,'stone',2);s=give(1,'scroll',1)
+ assert.throws(()=>give(1,'wood',201))
+ s=give(1,'wood',6);s=give(1,'stone',7);assert.throws(()=>give(1,'scroll',1))
  s=give(0,'silver',2600)
  assert.throws(()=>give(2,'silver',1401))
  s=give(2,'silver',1400)
@@ -41,17 +41,17 @@ test('多人共建，同一建筑竣工一次，自动刊诏与首功入册，�
  assert.equal(annual(s,2026).timeline.filter(x=>x.text.includes('落成')).length,1)
  assert.throws(()=>act(s,0,'withdraw',{id:s.articles[0].id}))
  assert.throws(()=>give(1,'silver',1))
- assert.equal(act(s,4,'train',{skill:0}).players[4].xp,17)
+ assert.throws(()=>act(s,4,'train',{skill:0}))
 })
 test('九处营造收益、跨日分红、每日上限',()=>{
  let s=fresh();s.players[2].silver=300000
  for(const b of buildings)s=act(s,2,'donate',{building:b.key,resource:'silver',amount:b.cost})
- assert.equal(stage(s),5);assert.equal(trainingLimit(s),4)
+ assert.equal(stage(s),5)
  assert.equal(s.players[5].xp,230);assert.ok(s.players[4].bag.includes('青霜剑'))
  s=act(s,0,'collect');s=act(s,3,'collect')
- assert.equal(s.players[0].silver,3010);assert.equal(s.players[1].silver,2730)
+ assert.equal(s.players[0].silver,2680);assert.equal(s.players[1].silver,2680)
  s=act(s,0,'collect',{},undefined,now+86400000)
- assert.equal(s.players[1].silver,2780)
+ assert.equal(s.players[1].silver,2680);assert.deepEqual(s.players[0].stock,{wood:400,stone:400})
  assert.equal(act(s,0,'start',{city:1,mode:0},()=>.5).players[0].trip.find,120)
 })
 test('书信附件仅交付一次，双方长期可查，旁人、史官与年卷均无正文和信物',()=>{

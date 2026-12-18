@@ -19,6 +19,14 @@ export function sound(action){
    oscillator.start(t);oscillator.stop(t+decay+.005)
   }
   const start=ctx.currentTime+.01
+  if(action==='serve'){
+   ;[0,.18,.38,.6].forEach((t,i)=>tone(start+t,i===3?1150:96,.055,i===3?.22:.085))
+   tone(start+.62,1740,.022,.3);return
+  }
+  if(action==='pour'){
+   for(let i=0;i<48;i++)tone(start+i*.019,420+i*6+Math.random()*260,.009+Math.random()*.008,.073)
+   return
+  }
   if(action==='chime'||action==='open'){
    const at=start+(action==='open'?.85:0)
    ;[523,784,1046].forEach((hz,i)=>tone(at+i*.085,hz,.045,.43))

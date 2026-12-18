@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {localBrowser,restrictPage} from './local-browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -6,13 +6,14 @@ import {join} from 'node:path'
 import {spawn} from 'node:child_process'
 const data=mkdtempSync(join(tmpdir(),'manmen-browser-'))
 const proc=spawn(process.execPath,['server.mjs'],{env:{...process.env,MANMEN_DATA:data,HOST:'127.0.0.1',PORT:'21938'}})
-const b=await chromium.launch()
+const b=await localBrowser()
 try{
  for await(const line of proc.stdout){if(line.toString().includes('http:'))break}
  const accounts=JSON.parse(readFileSync(join(data,'accounts.json')))
  const pages=await Promise.all([0,4].map(async i=>{
   const p=await b.newPage({viewport:{width:390,height:844}})
-  p.setDefaultTimeout(6000)
+  await restrictPage(p)
+p.setDefaultTimeout(6000)
   p.on('pageerror',e=>console.error(e))
   await p.goto('http://127.0.0.1:21938/')
   await p.locator('input').fill(accounts[i].password)

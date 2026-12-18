@@ -1,14 +1,15 @@
-import {chromium} from 'playwright'
+import {localBrowser,restrictPage} from './local-browser.mjs'
 import {mkdirSync,readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {fresh} from '../src/game.js'
 import {cities} from '../src/lore.js'
 
-const browser=await chromium.launch()
+const browser=await localBrowser()
 const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 const errors=[]
 page.on('pageerror',e=>errors.push(e))
 page.on('dialog',d=>d.accept())
+await restrictPage(page)
 page.setDefaultTimeout(7000)
 mkdirSync('qa',{recursive:true})
 const click=name=>page.getByRole('button',{name,exact:true}).last().click()

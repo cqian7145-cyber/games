@@ -49,7 +49,7 @@ test('离线抵达只结算一次，齐聚发放永久装备',()=>{
 test('修为锁、每日次数、羁绊、夜间梦境',()=>{
  let s=fresh()
  assert.throws(()=>action(s,0,'start',{mode:0,city:4}))
- for(let i=0;i<3;i++)s=action(s,0,'train',{skill:1})
+ s.players[0].xp=45
  assert.throws(()=>action(s,0,'train',{skill:0}))
  assert.equal(action(s,0,'start',{mode:0,city:4}).players[0].trip.to,4)
  s=action(s,2,'interact',{to:3,act:2})

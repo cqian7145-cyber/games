@@ -1,4 +1,4 @@
-import {chromium} from 'playwright'
+import {localBrowser,restrictPage} from './local-browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -11,7 +11,7 @@ const start=async()=>{
  for await(const line of server.stdout)if(line.toString().includes('http:'))break
  return server
 }
-const browser=await chromium.launch(),errors=[]
+const browser=await localBrowser(),errors=[]
 let server=await start()
 const accounts=JSON.parse(readFileSync(join(dir,'accounts.json')))
 const read=async (p,q={type:'sync'})=>{
@@ -21,7 +21,8 @@ const read=async (p,q={type:'sync'})=>{
 }
 async function login(i){
  const page=await browser.newPage({viewport:{width:390,height:844}})
- page.setDefaultTimeout(12500)
+ await restrictPage(page)
+page.setDefaultTimeout(12500)
  page.on('pageerror',e=>errors.push(e))
  await page.goto(url)
  await page.locator('input').fill(accounts[i].password)
@@ -37,12 +38,22 @@ try{
  assert.equal((await read(pages[2])).s.letters[0].silver,188)
  assert.equal((await read(host)).s.letters.length,0)
  assert.ok(!(await read(host,{type:'backup'})).backup.letters)
- await Promise.all(pages.map(p=>read(p,{type:'donate',resource:'silver',amount:500,building:'school'})))
+ await Promise.all(pages.map(p=>read(p,{type:'donate',sequence:0,resource:'silver',amount:500,building:'school'})))
  const guild=(await read(second)).s
  assert.equal(guild.guild.school.total,3000)
  assert.deepEqual(guild.guild.school.by,[500,500,500,500,500,500])
  assert.equal(guild.articles.filter(a=>a.system).length,1)
+ const proposal=await read(host,{type:'order',items:[1,8,15],bill:'split',sequence:1})
+ const order=proposal.s.feast.pending.id
+ await Promise.all(pages.slice(1).map(p=>read(p,{type:'signBill',order,accept:true,sequence:1})))
+ const dinner=(await read(host)).s
+ assert.equal(dinner.feast.orders.length,1)
+ assert.deepEqual(dinner.players.map((x,i)=>guild.players[i].silver-x.silver),[80,4,4,4,4,4])
+ await read(host,{type:'drink',order,style:4,sequence:2})
+ await Promise.all(pages.slice(1).map(p=>read(p,{type:'drink',order,style:4,sequence:2})))
+ assert.equal((await read(second)).s.feast.orders[0].drunk.length,6)
  await Promise.all(pages.map(p=>tap(p,'酒馆')))
+ await Promise.all(pages.map(p=>tap(p,'骰戏')))
  await host.locator('.inn-seat.lit').nth(5).waitFor()
  assert.equal(await host.locator('.inn-seat.lit').count(),6)
  await tap(pages[4],'举杯')
@@ -79,9 +90,9 @@ try{
  server=await start()
  const restored=(await read(await login(2))).s
  assert.equal(restored.letters[0].body,'山高水长寄一笺')
- assert.equal(restored.players[2].silver,2368)
+ assert.equal(restored.players[2].silver,2364)
  assert.deepEqual(restored.tables[0].result,before.tables[0].result)
  assert.equal(restored.guild.school.total,3000)
  assert.deepEqual(errors,[])
- console.log('PASS: 6 authenticated browsers, private mail and silver, simultaneous guild funding, secret hands, live challenge, awards, SQLite restart')
+ console.log('PASS: 6 authenticated browsers, split check and six cups, private mail and silver, simultaneous guild funding, secret hands, live challenge, awards, SQLite restart')
 }finally{await browser.close();server.kill()}

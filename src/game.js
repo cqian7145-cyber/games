@@ -1,20 +1,22 @@
+import {provisions,service,missions,transactions} from './economy.js'
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
-import { upgrade, built, trainingLimit, odds, tableView, sharedAction, diceAction } from './companions.js'
+import { upgrade, built, odds, tableView, sharedAction, diceAction } from './companions.js'
 export const name=i=>heroes[i].name
 function check(ok,msg='无效操作'){if(!ok)throw Error(msg)}
 function str(s,n){check(typeof s==='string'&&s.trim().length>0&&s.length<=n,'请填写完整，内容需在 '+n+' 字内');return s.trim()}
 export function fresh(){
- return upgrade({schema:1,rev:0,players:heroes.map(h=>({id:h.id,city:h.home,stats:h.values.slice(),xp:0,silver:2680,trip:null,reads:{},stars:[],bag:[],titles:[],bonds:[0,0,0,0,0,0],daily:{},visits:[h.home]})),
+ const state=upgrade({schema:1,rev:0,players:heroes.map(h=>({id:h.id,city:h.home,stats:h.values.slice(),xp:0,silver:2680,trip:null,reads:{},stars:[],bag:[],titles:[],bonds:[0,0,0,0,0,0],daily:{},visits:[h.home]})),
  articles:structuredClone(tales),versions:[],events:[{type:'旧事',date:'2026-08',cast:[0,2],text:'八月酒局 · 酒仙与陈氏的一桩未解旧案'}],requests:[],gathered:false})
+ provisions(state);return state
 }
 export function publicArchive(s){
  // This downloadable copy is not a database restore point.
  const {letters,tables,innSeen,cupTimes,lastCup,...archive}=s
- return {...archive,redacted:true}
+ return {...archive,players:archive.players.map(({ledger,...p})=>p),redacted:true}
 }
 export function view(s,id){
  return {...s,letters:(s.letters||[]).filter(l=>l.from===id||l.to===id),tables:(s.tables||[]).map(t=>tableView(t,id)),versions:id===0?s.versions:[],requests:s.requests.filter(r=>r.to===id||r.from===id),articles:s.articles.filter(a=>a.status==='published'||id===0||a.author===id),
- players:s.players.map(p=>p.id===id?p:{...p,stars:[],reads:{},daily:{}})}
+ players:s.players.map(p=>p.id===id?p:{...p,stars:[],reads:{},daily:{},ledger:[]})}
 }
 export function inTown(p,c){return !p.trip&&p.city===c}
 export const journeyTitle='踏遍九州'
@@ -52,18 +54,29 @@ export function advance(s,now){
 export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  check(Number.isInteger(id)&&heroes[id]&&q&&typeof q.type==='string')
  const s=upgrade(structuredClone(source)),arrived=advance(s,now),p=s.players[id],date=day(now)
+ provisions(s)
  const admin=id===0, h=heroes[id],a=s.articles.find(t=>t.id===q.id), other=s.players.find(x=>x.id===q.to&&x!==p)
  const uid=()=>now.toString(36)+'-'+s.rev+'-'+id
  const pub=()=>check(a&&a.status==='published','本篇尚未刊行')
  const record=(type,text,cast=[id],award)=>s.events.unshift({type,text,date,cast,award})
  const pay=n=>{check(p.silver>=n,'银两不足');p.silver-=n}
- const free=()=>check(!p.trip,'尚在行旅途中')
+ const free=()=>check(!p.trip&&!p.job&&!p.waiting,'请先了结当前行程或邀约')
  const once=(k,limit=1)=>{if(p.daily.date!==date)p.daily={date};check(!(p.daily[k]>=limit),'今日次数已用完，明日再来');p.daily[k]=(p.daily[k]||0)+1}
  const gain=(i,xp=10,money=0)=>{p.stats[i]=Math.min(100,p.stats[i]+1);p.xp+=xp;p.silver+=money;return stats[i]+' '+p.stats[i]+' · 修为 +'+xp+(money?' · 银两 +'+money:'')}
  const title=t=>{if(!p.titles.includes(t))p.titles.push(t)}
  let msg=arrived||''
+ if(['order','signBill','clearDish','drink','poem','acceptJob','settleJob','quitBand','donate'].includes(q.type)){
+  check(q.sequence===p.sequence,'账目已更新，请刷新后重试')
+  p.sequence++
+ }
  switch(q.type){
- case 'sync':return {s,msg}
+ case 'sync':break
+ case 'order':case 'signBill':case 'clearDish':case 'drink':case 'poem':
+   msg=service(s,id,q,now,uid);break
+ case 'acceptJob':case 'settleJob':case 'quitBand':
+   msg=missions(s,id,q,now,uid,rand)
+   if(q.type==='settleJob')advance(s,now)
+   break
  case 'raise':{
    s.cupTimes??={}
    check(!s.cupTimes[id]||now-s.cupTimes[id]>=5500,'且慢饮，稍候再举杯')
@@ -74,11 +87,6 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    msg=sharedAction(s,id,q,now,uid);break
  case 'seat':case 'roll':case 'bid':case 'open':case 'leave':
    msg=diceAction(s,id,q,now,uid,rand);break
- case 'train':{
-   check([0,1,2].includes(q.skill));once('train',trainingLimit(s))
-   const i=[0,4,1][q.skill]
-   msg=h.skills[q.skill]+'精进，'+gain(i,built(s,'library')?17:15,10);record('修炼',h.name+' 修习'+h.skills[q.skill])
-   break}
  case 'festival':{
    const f=festival(date);check(f);once('fest');p.silver+=88;p.bag.push(f+'纪念笺');msg=f+'安康，领取 88 两与纪念笺';record('节庆',h.name+' 领取'+f+'纪念笺');break}
  case 'start':{
@@ -159,7 +167,9 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    pub();a.comments.push({id:uid(),author:id,date,quote:String(q.quote||'').slice(0,120),body:str(q.body,500)});msg='批注已落笔';break}
  default:throw Error('未知指令')
  }
- s.rev++;return {s,msg,id:q.id}
+ transactions(s,source,q,now)
+ if(q.type!=='sync')s.rev++
+ return {s,msg,id:q.id}
 }
 export function annual(s,y){
  const match=x=>x.date.slice(0,4)===String(y)

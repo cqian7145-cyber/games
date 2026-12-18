@@ -1,3 +1,4 @@
+import Feast from './Feast'
 import React,{useEffect,useState} from 'react'
 import {Dices,Eye,EyeOff,Volume2,VolumeX,Users,X,ScrollText,Trophy,ChevronLeft,ChevronRight,Check} from 'lucide-react'
 import {tableFor,seatName,turnKey,higher,matches,distinctions} from './companions'
@@ -201,7 +202,9 @@ function Portrait({id,me,t,seen,now,close,show}){
   </div>
  </div>
 }
-export default function Tavern({s,p,me,now,run,seen,reset}){
+export default function Tavern(ctx){
+ const {s,p,me,now,run,seen,reset}=ctx
+ const [gaming,play]=useState(false)
  const [busy,wait]=useState(false),[muted,mute]=useState(localStorage.getItem('quiet')==='1')
  const [page,show]=useState(null),[covered,setCovered]=useState('')
  const t=tableFor(s,me),roundKey=t?.id+'-'+t?.round
@@ -230,10 +233,11 @@ export default function Tavern({s,p,me,now,run,seen,reset}){
  const close=()=>show(null)
  const control={t,me,seen,now,show,cover,hide,roundKey,act,busy,cool}
  if(!p.dice)return <div className="inn-book">酒馆尚未开张，请先更新联机服务。<button className="inn-btn" onClick={()=>reset()}>返回</button></div>
+ if(!gaming&&!t&&s.feast)return <Feast {...ctx} Scenery={Scenery} muted={muted} mute={mute} play={()=>play(true)} dusk={dusk}/>
  return <div className={'inn '+(t?.phase??'lobby')} style={{'--dusk':dusk}}>
   <Scenery/>
   <div className="inn-tools">
-   <button aria-label="关闭" className="inn-icon" onClick={()=>reset()}><ChevronLeft/></button>
+   <button aria-label={t?"关闭":"返回雅座"} className="inn-icon" onClick={()=>t?reset():play(false)}><ChevronLeft/></button>
    <button aria-label="酒令规矩" className="inn-icon" onClick={()=>show('rules')}><ScrollText/></button>
    <button aria-label="酒桌小传" className="inn-icon" onClick={()=>show('stats')}><Trophy/></button>
    <button className="inn-icon" aria-label={muted?'开启音效':'关闭音效'} onClick={()=>{if(muted){unlockAudio();sound('chime')}localStorage.setItem('quiet',muted?'0':'1');mute(!muted)}}>{muted?<VolumeX/>:<Volume2/>}</button>

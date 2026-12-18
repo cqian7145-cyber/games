@@ -7,7 +7,7 @@ import {Panels} from './Panels'
 import {Book} from './Book'
 import './style.css'
 const Editor=lazy(()=>import('./Editor'))
-const titles={hero:'侠客小传',sect:'门派总舵',atlas:'九州舆图',album:'九州山河图鉴',print:'山河纪念画',city:'江湖行旅',news:'春秋书院',editor:'春秋书院 · 执笔修史',read:'鳗门列传',settings:'江湖设置',history:'春秋史册',quest:'章回副本',encounter:'江湖奇遇',gather:'归筑之约',inbox:'飞鸽传书',letter:'尺素往来',write:'飞鸽传书',dice:'醉仙楼 · 五骰酒令',build:'门派共建 · 山河筑梦',site:'营造详情',merit:'六侠功德碑',eras:'五境回望'}
+const titles={hero:'侠客小传',sect:'门派总舵',atlas:'九州舆图',album:'九州山河图鉴',print:'山河纪念画',city:'江湖行旅',news:'春秋书院',editor:'春秋书院 · 执笔修史',read:'鳗门列传',settings:'江湖设置',history:'春秋史册',quest:'章回副本',encounter:'江湖奇遇',gather:'归筑之约',inbox:'飞鸽传书',letter:'尺素往来',write:'飞鸽传书',dice:'醉仙楼 · 一醉江湖',work:'江湖营生',build:'门派共建 · 山河筑梦',site:'营造详情',merit:'六侠功德碑',eras:'五境回望'}
 function App(){
  const [session,setSession]=useState(),[stack,nav]=useState([]),[now,tick]=useState(Date.now()),[message,say]=useState(''),[error,fail]=useState('')
  const timer=useRef(),scroll=useRef(),queue=useRef(Promise.resolve()),offset=useRef(0)
@@ -40,7 +40,7 @@ function App(){
   if(how!=='replace')say('')
   if(panel?.kind==='editor'&&how!=='replace'&&!confirm('离开书院会丢失尚未保存的改动，确定离开？'))return
   if(kind==='letter'&&session.s.letters?.some(x=>x.id===arg&&x.to===session.me&&!x.read))run({type:'openLetter',id:arg})
-  if(kind==='dice'||kind==='inbox')run({type:'sync',inn:kind==='dice'})
+  if(kind==='dice'||kind==='work'||kind==='inbox')run({type:'sync',inn:kind==='dice'})
   if(kind==='read'&&session.s.articles.find(a=>a.id===arg)?.status==='published')run({type:'read',id:arg})
   nav(list=>how==='back'?list.slice(0,-1):[...(how==='replace'?list.slice(0,-1):how==='reset'?[]:list),...(kind?[{kind,arg}]:[])])
  }
@@ -67,3 +67,5 @@ import './scroll.css'
 import './album.css'
 import './tavern.css'
 import './homestead.css'
+
+import './feast.css'

@@ -1,0 +1,169 @@
+/* 临江雅座 */
+.feast{min-height:100%;position:relative;isolation:isolate;overflow:clip}
+.feast .inn-scenery{z-index:-2}
+.feast .inn-view img{object-position:50% 32%;filter:brightness(.82)}
+.feast .inn-sill,.feast .hearth{display:none}
+.feast .inn-lamp{top:3%;width:min(16vw,106px)}
+.feast .inn-lamp.left{left:4%}.feast .inn-lamp.right{right:4%}
+.feast .inn-tools{top:max(10px,env(safe-area-inset-top));left:12px;right:12px}
+.feast .inn-icon{width:38px;height:38px}
+.coin-label{background:#1c100bc7;color:#ffe2a4;border:1px solid #c69a54;border-radius:16px;display:flex;align-items:center;gap:5px;padding:4px 10px;pointer-events:auto;font-size:15px}
+.coin-label svg,.river-social svg,.table-ticket svg{width:17px;height:17px}
+.river-rain{position:absolute;inset:0 0 33%;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 1px 24px,#cbeee644 25px,transparent 26px 53px);background-size:113px 106px;mask-image:linear-gradient(transparent 10%,#0009 45%,transparent 95%);animation:rain-drift 2s linear infinite;z-index:-1}
+.river-suite{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:end}
+.river-scene{position:relative;isolation:isolate;width:min(100%,75dvh);height:max(425px,calc(100dvh - 230px - env(safe-area-inset-bottom)));flex:1 0 auto}
+.river-scene .inn-heading{position:absolute;top:max(43px,env(safe-area-inset-top));width:100%;pointer-events:none}
+.river-scene .inn-heading h1{width:min(46vw,25dvh)}
+.river-scene .inn-heading>div{letter-spacing:.13em;font-size:15px;margin-top:-.7dvh}
+.river-name{position:absolute;z-index:2;left:5%;top:26%;color:#ffecbe;text-shadow:1px 2px 4px #2b1103,0 0 14px #170a03;display:grid;justify-items:center;gap:8px}
+.river-name b{writing-mode:vertical-rl;letter-spacing:.11em;font-size:clamp(20px,3.4dvh,34px);white-space:nowrap;background:linear-gradient(transparent,#1c1109a6 18% 81%,transparent);padding:7px 2px}
+.river-name em{font:13px/1.1 var(--kai);writing-mode:vertical-rl;letter-spacing:2px;background:#972a1a;border:1px solid #f1af82;outline:1px solid #831f15;padding:2px;rotate:-6deg}
+.river-hero,.hostess{position:absolute;bottom:26%;width:72%;height:52%;left:9%;display:flex;align-items:flex-end;filter:drop-shadow(0 0 7px #200d07a6);pointer-events:none}
+.river-hero img,.hostess>img:first-child{object-fit:contain;object-position:bottom;width:100%;height:100%;transform-origin:50% 94%;animation:inn-breath 6s infinite alternate ease-in-out}
+.hostess{width:38%;left:68%;bottom:34%;height:38%;animation:bring-food 1.4s both;filter:brightness(.91) drop-shadow(0 0 4px #120d07)}
+.serving{position:absolute;width:28%;bottom:4%;left:36%;animation:tray-pass 1.25s both}
+.feast-board{position:absolute;bottom:1%;left:0;width:100%;height:34%;pointer-events:none}
+.board-wood{position:absolute;width:141%;left:-20.5%;height:129%;top:0;filter:brightness(.89) drop-shadow(0 10px 12px #190807)}
+.board-candle{bottom:45%;width:10%;left:5%}
+.poem-scroll{position:absolute;bottom:21%;width:22%;right:4%;rotate:8deg;filter:brightness(.86)}
+.served-wine,.goblet,.course,.pour-pot,.raised-hand,.wine-flow{position:absolute;filter:drop-shadow(0 5px 4px #160701bb)}
+.served-wine{width:24%;left:14%;bottom:40%;animation:plate-arrive .85s ease-out both}
+
+.goblet{left:44%;width:12%;bottom:47%}
+.course{width:21%;animation:plate-arrive .72s calc(var(--i)*.13s) both}
+.dish0{left:55%;bottom:40%}.dish1{left:74%;bottom:47%}.dish2{left:37%;bottom:18%}.dish3{left:17%;bottom:12%}.dish4{left:60%;bottom:10%}.dish5{left:79%;bottom:7%}
+.river-verse{position:absolute;bottom:0;width:110%;left:-5%;padding:34px 0 10px;color:#ffeec3;text-shadow:0 1px 6px #1d0c05;font-size:clamp(15px,2.15dvh,22px);letter-spacing:.08em;background:linear-gradient(transparent,#1d0b05ed)}
+.river-dock{width:100%;z-index:2;min-height:calc(230px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#210e07f7,#130905);padding:8px max(15px,(100vw - 520px)/2) calc(12px + env(safe-area-inset-bottom));border-top:3px double #be894b;box-shadow:0 -6px 14px #1c0b06b3}
+.host-line{display:flex;align-items:center;gap:12px;text-align:left;line-height:1.6;color:#f0d9b4;min-height:58px;width:100%;font-size:15px}
+.host-line b{flex:none;font-size:18px;letter-spacing:.12em;color:#ffcf89;border-right:1px solid #c68e5588;padding-right:11px}
+.table-ticket,.river-social,.river-buttons,.feast-actions,.feast-tabs,.feast-panel header,.portion{display:flex;align-items:center;gap:9px}
+.table-ticket{width:100%;border-block:1px solid #ffd19647;font-size:15px;padding:9px 2px;color:#ffdfaa}
+.table-ticket span{margin-left:auto}
+.river-buttons{margin:12px 0 6px}
+.river-buttons .inn-btn{font-size:18px;padding:9px 5px;min-height:47px}
+.river-social{justify-content:center}
+.river-social button{display:flex;align-items:center;justify-content:center;gap:6px;color:#e7bf86;min-height:41px;flex:1;font-size:15px}
+.river-social button+button{border-left:1px solid #b1895c4a}
+.feast-veil{position:fixed;inset:0;z-index:9;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:12px;background:#140904a8;backdrop-filter:blur(6px)}
+.feast-panel{display:flex;flex-direction:column;width:min(100%,470px);max-height:calc(100dvh - 34px - env(safe-area-inset-bottom));padding:17px 18px 20px;overflow:auto;background:linear-gradient(110deg,#341a11f7,#190e0a 60%,#2a140b);color:#fde5bc;border:1px solid #dea962;outline:1px solid #885d2c;outline-offset:-6px;box-shadow:0 10px 36px #080400c9;animation:fillInk .32s ease-out}
+.feast-panel header{justify-content:space-between;padding-bottom:10px}
+.feast-panel h2{margin:0;font-size:25px;color:#ffdd95;letter-spacing:.15em}
+.feast-panel small{font:14px/1.55 var(--kai);color:#dfc293}
+.feast-tabs{gap:3px;border-block:1px solid #caa46269}
+.feast-tabs button{flex:1 0 auto;height:42px;color:#e5c59b;font-size:16px}
+.feast-tabs [aria-pressed=true],.choose-wine[aria-pressed=true]{color:#ffebc0;background:#8f3321;box-shadow:inset 0 -2px #ffcf7b}
+.menu-scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#997148 transparent;min-height:106px}
+.menu-row{display:grid;grid-template-columns:20% 1fr auto;gap:9px;text-align:left;align-items:center;padding:10px 0;border-bottom:1px solid #9a6a3a57;font-size:14px}
+.menu-row b{font-size:17px;color:#ffdb9d}
+.menu-row img,.seated img{width:100%;height:66px;object-fit:contain}
+.menu-row .wine-quote{grid-column:1/-1;padding:5px 8px;background:#b781481f;text-align:center}
+.portion{gap:6px}
+.portion button,.choose-wine{border:1px solid #c39556;min-width:32px;min-height:36px;font-size:16px;color:#ffdb9d;border-radius:3px}
+.choose-wine{padding-inline:8px}
+.feast-panel select,.feast-panel textarea{background:#301811;color:#ffe2b3;border:1px solid #ba9154;padding:7px;font-family:var(--kai);width:auto;max-width:100%}
+.bill-footer{text-align:left;border-top:2px solid #a87d42;padding-top:9px}
+.bill-footer small{margin-block:6px}
+.bill-footer details{font-size:15px;cursor:pointer;max-height:85px;overflow:auto}
+.feast-actions{margin-top:9px;justify-content:center;gap:16px}
+.feast-panel .inn-btn,.river-dock>.inn-btn{flex:none;width:100%;min-height:43px;font-size:17px}
+.feast-actions .inn-btn{flex:1;width:auto}
+.seated{text-align:left}
+.seated section{margin:10px 0;padding:10px;border-block:1px solid #92683773;background:#fff5db08}
+.seated section.between{display:flex;gap:10px}
+.seated img{width:64px}
+.seated textarea{width:100%;height:116px;padding:12px;line-height:1.65;margin-bottom:12px}
+.seated p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.pour-choice img{width:38%;margin:12px auto 0}
+.pour-choice small{margin:14px 0}
+.pour-choice .feast-tabs{flex-wrap:wrap;margin:10px 0}
+.pour-choice .feast-tabs button{font-size:14px}
+@media(min-aspect-ratio:6/5) and (min-width:760px){
+ .river-suite{display:grid;grid-template-columns:57% 39%;gap:4%;width:min(1200px,96vw);margin:auto}
+ .river-dock{min-height:0;padding:24px;background:linear-gradient(115deg,#351809f7,#160b06f2);border:1px solid #c4955f;outline:1px solid #ba8d544f;outline-offset:-7px;box-shadow:0 15px 50px #1e1008;align-self:center}
+ .river-scene{width:100%;height:min(100dvh,870px);align-self:end}
+ .river-dock .host-line{font-size:17px;min-height:94px}
+ .table-ticket{margin:12px 0 22px}
+ .feast .inn-lamp.left{left:10%}.feast .inn-lamp.right{right:10%}
+ .river-scene .inn-heading{top:5%}
+ .board-wood{width:118%;left:-9%}
+}
+@media(max-width:360px){
+ .river-buttons .inn-btn{font-size:16px}
+ .feast-panel{padding-inline:13px}
+ .menu-row{font-size:13px;gap:5px;grid-template-columns:18% 1fr auto}
+ .menu-row b{font-size:15px}
+ .portion{gap:3px}
+}
+
+/* 五步酒礼 */
+.pour-pot{width:22%;left:55%;bottom:59%;transform-origin:50% 80%;animation:fill-pot 5.3s both}
+.wine-flow{width:1.2%;height:23%;left:47%;bottom:62%;transform-origin:top;background:linear-gradient(to right,#fffbdf,var(--liquid),white);border-radius:40%;animation:fill-cup 5.3s both}
+.raised-hand{width:41%;left:14%;bottom:19%;transform-origin:left bottom;animation:lift-hand 5.3s both}
+.drinking .river-hero img{animation:sip-wine 5.3s both}
+.drinking .goblet{animation:take-cup 5.3s both}
+@keyframes fill-pot{0%,7%,41%,100%{opacity:0;transform:translate(40%,15%) rotate(0)}14%,34%{opacity:1;transform:translate(0,-7%) rotate(-31deg)}}
+@keyframes fill-cup{0%,14%,35%,100%{opacity:0;transform:scaleY(.01)}18%,31%{opacity:1;transform:scaleY(1)}}
+@keyframes lift-hand{0%,36%,87%,100%{opacity:0;transform:translateY(22%)}40%,83%{opacity:1;transform:translateY(0)}52%{transform:translate(-3%,-40%) scale(1.12)}63%,71%{opacity:1;transform:translate(26%,-59%) rotate(-12deg)}}
+@keyframes take-cup{0%,36%,87%,100%{opacity:1}40%,82%{opacity:0}}
+@keyframes sip-wine{0%,53%,85%,100%{transform:translateY(0)}64%,72%{transform:translateY(-2%) rotate(3deg)}}
+@keyframes inn-breath{to{transform:translateY(-2px)}}
+@keyframes tray-pass{0%,50%{opacity:1}100%{transform:translate(-100%,80%);opacity:0}}
+@keyframes bring-food{from{transform:translateX(22%);opacity:.6}}
+@keyframes plate-arrive{from{opacity:0;transform:translate(40%,-45%)}}
+@keyframes rain-drift{to{background-position:-113px 424px}}
+/* 镖局与聚义堂 */
+.work-shortcut{background:linear-gradient(125deg,#305854,#102d2a);box-shadow:0 0 0 2px #17342c,0 4px 9px #25160655}
+.work-tabs{display:flex;gap:6px;justify-content:space-between}
+.work-tabs .chip{flex:1;padding-inline:3px;font-size:15px;font-family:var(--kai)}
+.work-paper,.water-margin,.relic{border-block:3px double var(--line);background:#fff9e53b;padding:14px;margin-block:14px;font-family:var(--kai)}
+.work-paper p,.water-margin p,.relic p{margin:8px 0}
+.water-margin b,.work-choice b,.work-log b,.relic summary>svg{color:var(--red)}
+.work-choice .row>span,.work-log>span{flex:1}
+.work-choice .row b{font:600 15px var(--kai)}
+.work-choice .row[aria-expanded=true] svg{transform:rotate(90deg)}
+.work-choice .work-paper{margin:0}
+.work-paper select{width:auto}
+.work-log b{white-space:nowrap}
+.relic summary{cursor:pointer;display:flex;align-items:center;gap:8px;font:bold 18px var(--kai)}
+.relic summary small{margin-left:auto}
+@media(max-height:680px){
+ .map-buttons{gap:8px}
+ .map-buttons .atlas-shortcut{position:static;margin:0;min-height:34px}
+ .map-buttons .atlas-shortcut svg{display:none}
+}
+@media(max-height:510px){
+ .map-buttons{display:flex;gap:5px;max-width:91vw;flex-wrap:wrap;justify-content:end}
+}
+@media(prefers-reduced-motion:reduce){.feast *{animation:none!important}.serving,.raised-hand,.pour-pot,.wine-flow{display:none}}
+
+
+@media(max-width:620px){.map-buttons .work-shortcut{font-size:14px;padding-block:5px;gap:1px}.map-buttons{gap:9px}.map-buttons .work-shortcut svg{height:17px}}
+.feast-panel{min-width:0}.menu-row>div{min-width:0}@media(max-width:759px){.feast .river-suite{overflow:clip}}
+
+.turn-dish{position:absolute;bottom:29%;right:2%;color:#ffda9f;background:#381706db;border:1px solid #d8a367;border-radius:3px;padding:6px;font-size:14px}
+.window-cloud{position:absolute;top:15%;width:68%;height:19%;left:23%;background:radial-gradient(ellipse closest-side,#e1f9fb4a,transparent);animation:valley-cloud 16s infinite alternate}
+.ritual-controls{display:grid;gap:10px;justify-items:center;color:#fbe3b9}
+.ritual-controls .inn-btn{width:70%;margin-top:8px}
+.feast .feast-veil{max-height:100dvh;overflow-y:auto}
+.feast-panel{overscroll-behavior:contain}
+@media(max-height:690px) and (max-width:759px){
+ .river-scene{height:max(366px,calc(100dvh - 207px))}
+ .river-scene .inn-heading{top:20px}
+ .river-scene .inn-heading h1{width:124px}
+ .river-scene .inn-heading>div{font-size:13px}
+ .river-name{top:24%}
+ .river-name b{font-size:18px}
+ .river-dock{min-height:207px;padding-top:3px;padding-bottom:4px}
+ .host-line{font-size:14px;min-height:51px}
+ .river-buttons{margin:9px 0 4px}
+ .river-verse{font-size:14px}
+ .river-social button{font-size:14px}
+ .feast .inn-tools{top:5px}
+ .feast .coin-label{position:absolute;top:39px;left:-7px;font-size:12px}
+}
+@media(min-width:760px) and (min-aspect-ratio:6/5){
+ .river-scene .inn-heading{left:15%}
+ .river-verse{width:100%;left:0;mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
+ .river-suite{overflow:visible}
+ .feast-panel{max-height:92dvh}
+}

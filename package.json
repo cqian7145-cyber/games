@@ -1,6 +1,6 @@
 {
   "name": "manmen",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "test": "node --test tests/*.test.mjs",
     "start": "node server.mjs",
     "build:offline": "node offline.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/e2e.mjs && node tests/private.mjs && node tests/v2.mjs && node tests/six.mjs && node tests/album.mjs && node tests/dream.mjs"
+    "test:browser": "node tests/browser.mjs && node tests/e2e.mjs && node tests/private.mjs && node tests/v2.mjs && node tests/six.mjs && node tests/album.mjs && node tests/dream.mjs && node tests/feast.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.112.3",

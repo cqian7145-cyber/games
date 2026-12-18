@@ -1,10 +1,11 @@
-import {chromium} from 'playwright'
+import {localBrowser,restrictPage} from './local-browser.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
 mkdirSync('qa',{recursive:true})
-const b=await chromium.launch(),page=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+const b=await localBrowser(),page=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 const errors=[]
 page.on('pageerror',e=>{errors.push(e);console.error(e)})
+await restrictPage(page)
 page.setDefaultTimeout(6500)
 const btn=name=>page.getByRole('button',{name,exact:true}).last().click()
 const tap=x=>page.getByText(x,{exact:true}).last().click()
@@ -36,7 +37,7 @@ try{
  await tap('放飞信鸽');await page.locator('.letter .stationery').waitFor();await close()
  await btn('设置');await page.locator('.settings .choice').first().click()
  await btn('飞鸽传书');await tap('未拆');await page.getByText(/巴蜀桃花/).waitFor();await snap('letter');await close()
- await tap('酒馆');await snap('tavern');await tap('摆桌');await tap('摇骰开局');await page.waitForTimeout(400);await snap('roll')
+ await tap('酒馆');await snap('tavern');await tap('骰戏');await tap('摆桌');await tap('摇骰开局');await page.waitForTimeout(400);await snap('roll')
  const faces=await page.locator('.bid-controls .die').evaluateAll(dice=>dice.map(d=>[...d.children].filter(pip=>pip.getBoundingClientRect().width>2).length))
  assert.deepEqual(faces,[1,2,3,4,5,6])
  assert.equal(await page.locator('.cup .die').count(),5)

@@ -15,7 +15,7 @@ export const couplets={
  school:'六侠列传，落笔成春秋。',escort:'一诺千金，护送万里归途。',
  estate:'青山为证，六侠同归。'
 }
-export const units={silver:'两',wood:'根',stone:'块',scroll:'册'}
+export const units={silver:'两',wood:'根',stone:'块'}
 export const num=x=>x.toLocaleString('zh-CN')
 export const balance=(p,k)=>k==='silver'?p.silver:p.stock[k]
 export function siteInfo(s,b){
@@ -25,6 +25,7 @@ export function siteInfo(s,b){
   percent:100*total/b.cost,step:g?.finished?3:total*2>=b.cost?2:total>0?1:0}
 }
 export function quote(s,p,b,k,amount){
+ if(!Object.hasOwn(supplies,k))return {valid:false,limit:0,value:0}
  const {total,remaining}=siteInfo(s,b),unit=supplies[k][1],owned=balance(p,k)
  const limit=Math.min(owned,Math.floor(remaining/unit))
  const valid=Number.isSafeInteger(amount)&&amount>0&&amount<=limit

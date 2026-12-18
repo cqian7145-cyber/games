@@ -167,3 +167,5 @@
  .dream-valley *,.site-art *,.site-sketch *,.merit-stone *,.scroll-land img,.site-meter>*{animation:none!important;transition:none!important}
  .material-flight,.valley-air{display:none}
 }
+
+.dream-stock,.site-resources{grid-template-columns:repeat(3,minmax(0,1fr))}

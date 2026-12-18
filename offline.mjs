@@ -16,5 +16,5 @@ const out=(Array.isArray(r)?r[0]:r).output
 const code=out.find(x=>x.type==='chunk').code
 const css=out.find(x=>x.fileName.endsWith('.css')).source
 const page=fs.readFileSync('index.html','utf8').replace(/<link[^>]*>/g,'').replace('<script type="module" src="/src/main.jsx"></script>',()=>'<script>window.MM='+JSON.stringify(files)+';const styles=document.createElement("style");styles.textContent='+JSON.stringify(css)+'.replaceAll("/world.webp",window.MM["/world.webp"]).replaceAll("/tale0.webp",window.MM["/tale0.webp"]);document.head.append(styles);</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>')
-fs.writeFileSync('../鳗门六侠传-V2.3-山河筑梦.html',page)
+fs.writeFileSync('../鳗门六侠传-V2.4-诗酒江湖.html',page)
 

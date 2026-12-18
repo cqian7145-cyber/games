@@ -18,7 +18,7 @@ try{
  await page.goto(process.env.URL||'http://127.0.0.1:5190/',{waitUntil:'networkidle'})
  await button('筑城');await snap('city');await click('即刻启程');await page.locator('.mission').click();await text('折返').waitFor();page.once('dialog',d=>d.accept());await click('折返');await close()
  await button('奇遇');await page.locator('.sheet .row').first().click();await text('奇遇已了').waitFor();await close()
- await click('侠客');await snap('hero');await page.locator('.hero .chip').first().click();await close()
+ await click('侠客');await snap('hero');await page.locator('.hero .album-link').last().click();await page.locator('.work-tabs').waitFor();await close()
  await click('公告');await page.locator('button.article').first().click();await snap('read')
  await click('喝彩 0');await click('收藏');await page.locator('textarea').fill('仗剑天涯');await click('落笔');await text('仗剑天涯').waitFor()
  await page.locator('.task .row').first().click();await click('邀请助阵');await close()

@@ -1,20 +1,19 @@
 import { heroes, day } from './lore.js'
 
 export const buildings = [
- ['library','藏经阁',5000,'全门修炼所得修为提高 10%，向上取整'],
- ['arena','演武场',8000,'每日可加练一次，同城切磋双方额外得 10 修为'],
- ['inn','醉仙楼',10000,'奇遇获胜多得 48 两，每日经营分红 80 两'],
- ['treasury','聚宝阁',15000,'每日首次领物资时全门共享 300 两，六人平分'],
+ ['library','藏经阁',5000,'全门营生所得修为提高 10%，向上取整'],
+ ['arena','演武场',8000,'同城切磋双方额外得 10 修为'],
+ ['inn','醉仙楼',10000,'奇遇获胜多得 48 两，每日首次结清营生分红 80 两'],
+ ['treasury','聚宝阁',15000,'每日首次结清营生时全门共享 300 两，六人平分'],
  ['forge','神兵坊',20000,'全员获青霜剑，武力提升 5 点'],
  ['spy','天机阁',25000,'奇遇前查看两种选择的胜算'],
  ['school','春秋书院',3000,'六人获藏书印和 30 修为，读写史册始终免费'],
  ['escort','镖局',30000,'抵达异城额外得 120 两，联手经商双方各多得 80 两'],
  ['estate','鳗门山庄',100000,'落成山庄全景，六人获天下第一庄称号与 200 修为']
 ].map(([key,name,cost,perk])=>({key,name,cost,perk}))
-export const supplies = {silver:['银两',1],wood:['木材',50],stone:['石料',100],scroll:['武学秘籍',500]}
+export const supplies = {silver:['银两',1],wood:['木材',50],stone:['石料',100]}
 export const souvenirs = ['桃花笺','西湖折扇','秦淮花灯','黔山玉佩','六侠同心结','锦官蜀锦']
 export const built=(s,key)=>!!s.guild?.[key]?.finished
-export const trainingLimit=s=>built(s,'arena')?4:3
 export const stage=s=>[0,1,3,6,9].filter(n=>Object.values(s.guild||{}).filter(x=>x.finished).length>=n).length
 export const odds=(p,i)=>Math.min(1,(p.stats[i]+(p.id===4?12:p.id===2&&i===1?15:0))/110)
 export function upgrade(s){
@@ -22,7 +21,7 @@ export function upgrade(s){
  s.letters??=[]
  s.tables??=[]
  for(const p of s.players){
-  p.stock??={wood:0,stone:0,scroll:0}
+  p.stock??={wood:0,stone:0}
   p.dice??={games:0,wins:0,losses:0,bluffs:0,catches:0}
  }
  return s
@@ -34,16 +33,8 @@ export function sharedAction(s,id,q,now,uid){
  if(q.type==='collect'){
   requireThat(p.collected!==date,'今日物资已领，明日再来')
   p.collected=date
-  const silver=200+(built(s,'inn')?80:0)
-  p.silver+=silver
-  p.stock.wood+=6;p.stock.stone+=3;p.stock.scroll++
-  let tip=''
-  if(built(s,'treasury')&&s.dividend!==date){
-   s.dividend=date
-   for(const member of s.players)member.silver+=50
-   tip=' · 聚宝阁全门各分 50 两'
-  }
-  return '领到 '+silver+' 两、木材 6、石料 3、秘籍 1'+tip
+  p.stock.wood+=200;p.stock.stone+=200
+  return '领到木材 200、石料 200'
  }
  if(q.type==='donate'){
   const b=buildings.find(x=>x.key===q.building)

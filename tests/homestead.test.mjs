@@ -26,13 +26,13 @@ test('捐献预览无副作用，按余额及可容纳的整份物资限额计�
  assert.equal(quote(s,p,b,'silver',500).percent,10)
  assert.equal(quote(s,p,b,'wood',1).value,50)
  assert.equal(quote(s,p,b,'stone',1).value,100)
- assert.equal(quote(s,p,b,'scroll',1).value,500)
+ assert.equal(quote(s,p,b,'scroll',1).valid,false)
  for(const n of [1.1,NaN,-1,0,3001,Infinity])assert.equal(quote(s,p,b,'silver',n).valid,false)
  assert.equal(JSON.stringify(s),before)
  sharedAction(s,0,{type:'donate',building:b.key,resource:'silver',amount:2501},Date.now())
- assert.equal(quote(s,p,b,'scroll',5).limit,4)
- assert.equal(quote(s,p,b,'scroll',5).valid,false)
- assert.equal(quote(s,p,b,'scroll',4).after,4501)
+ assert.equal(quote(s,p,b,'stone',25).limit,24)
+ assert.equal(quote(s,p,b,'stone',25).valid,false)
+ assert.equal(quote(s,p,b,'stone',20).after,4501)
  assert.equal(quote(s,p,b,'silver',500).limit,499)
 })
 test('反序落成的五境与游戏一致，功德碑按实际折银及落成时间陈列',()=>{
@@ -47,8 +47,8 @@ test('反序落成的五境与游戏一致，功德碑按实际折银及落成�
   assert.equal(r.totals.reduce((x,y)=>x+y),sum)
   if(i===order.length)break
   const id=i%6,b=order[i]
-  s.players[id].stock.scroll=b.cost/500
-  sharedAction(s,id,{type:'donate',building:b.key,resource:'scroll',amount:b.cost/500},when+i,()=>String(i))
+  s.players[id].stock.stone=b.cost/100
+  sharedAction(s,id,{type:'donate',building:b.key,resource:'stone',amount:b.cost/100},when+i,()=>String(i))
   sum+=b.cost
  }
 })

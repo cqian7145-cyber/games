@@ -70,6 +70,8 @@ export default function World({s,me,p,go,reset,now,unread,run,panel}){
    <button className="dial" aria-label="城池一览" onClick={()=>go('atlas')}><MapPinned/></button>
    <div className="zoom"><button aria-label="放大" disabled={cam.z===4} onClick={()=>zoom(1.35)}><Plus/></button><button aria-label="缩小" disabled={cam.z===1} onClick={()=>zoom(.74)}><Minus/></button></div>
    <button className="dial" aria-label="定位或复位" onClick={center}><LocateFixed/></button>
+   <button className="atlas-shortcut work-shortcut" aria-label="镖局走镖" onClick={()=>go('work','escort')}><Flag/><b>镖局</b></button>
+   <button className="atlas-shortcut work-shortcut" aria-label="梁山聚义堂" onClick={()=>go('work','raid')}><Swords/><b>聚义</b></button>
    <button className="atlas-shortcut" aria-label="九州山河图鉴" onClick={()=>go('album')}><BookOpenText/><b>图鉴</b><small>{visitedCities(p).length}/{cities.length}</small></button>
   </div>
   {fest&&<button className="holiday" onClick={()=>go('sect')}>{fest}</button>}

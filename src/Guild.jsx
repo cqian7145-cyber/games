@@ -91,7 +91,7 @@ function Purse({p,s,now,run}){
    <Material kind={k}/><b>{num(balance(p,k))}</b><small>{supplies[k][0]}</small>
   </span>)}</div>
   <button className="jade-button" disabled={busy||collected} onClick={claim}>
-   {collected?<><Check/>今日物资已领</>:busy?'正在领取…':'领取今日物资'}<span>银 {built(s,'inn')?280:200} · 木 6 · 石 3 · 秘籍 1</span>
+   {collected?<><Check/>今日物资已领</>:busy?'正在领取…':'领取今日物资'}<span>木材 200 · 石料 200</span>
   </button>
  </div>
 }
@@ -156,7 +156,7 @@ function Merit({s,panel}){
     <strong>共折银 {num(total)} 两</strong>
    </div>
   </div>
-  <small>木材、石料、秘籍均按捐献时折银计入。{!b&&'已落成 '+done.length+' 处。'}</small>
+  <small>木材、石料均按捐献时折银计入。{!b&&'已落成 '+done.length+' 处。'}</small>
  </div>
 }
 function Site({b,s,p,go,run}){
@@ -176,7 +176,7 @@ function Site({b,s,p,go,run}){
   if(busy||!valid)return
   wait(true)
   try{
-   const result=await run({type:'donate',building:b.key,resource:kind,amount:Number(amount)})
+   const result=await run({type:'donate',sequence:p.sequence,building:b.key,resource:kind,amount:Number(amount)})
    if(!result)return
    change('')
    fly({kind,id:Date.now()})

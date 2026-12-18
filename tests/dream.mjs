@@ -1,14 +1,15 @@
-import {chromium} from 'playwright'
+import {localBrowser,restrictPage} from './local-browser.mjs'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {fresh} from '../src/game.js'
 import {buildings} from '../src/companions.js'
 
-const browser=await chromium.launch()
+const browser=await localBrowser()
 const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 const errors=[]
 page.on('pageerror',e=>errors.push(e))
 page.on('dialog',d=>d.accept())
+await restrictPage(page)
 page.setDefaultTimeout(6500)
 mkdirSync('qa',{recursive:true})
 const click=name=>page.getByRole('button',{name,exact:true}).last().click()
@@ -50,7 +51,7 @@ try{
  await art('立木架')
  assert.equal(await resources.first().locator('small').innerText(),(before-500).toLocaleString('zh-CN'))
  await resources.nth(1).click()
- await tap('全部')
+ await amount.fill('6')
  await page.getByText('预计 800 / 5,000 两').waitFor()
  await click('添砖加瓦 · 300 两')
  await page.getByText('已筹 800 / 5,000 两').waitFor()

@@ -31,7 +31,7 @@ try{
  const file=await (await pending).path(),backup=JSON.parse(readFileSync(file))
  assert.equal(backup.articles[0].issue,3)
  assert.equal(backup.articles[0].status,'published')
- await btn('关闭');await click('侠客');await page.locator('.hero .chip').first().click();await btn('关闭')
+ await btn('关闭');await click('侠客');await page.locator('.hero .album-link').last().click();await page.locator('.work-tabs').waitFor();await btn('关闭')
  await btn('设置');await page.locator('input[accept=".json"]').setInputFiles(file)
  await page.locator('.veil').waitFor({state:'hidden'})
  await page.reload({waitUntil:'networkidle'});await click('侠客');await page.getByText(/修为 0/).waitFor()
