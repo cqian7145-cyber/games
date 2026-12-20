@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Music2,Pause,Play,Volume2,VolumeX} from 'lucide-react'
 import './global-music.css'
 
-const SOURCE='/share_b30cdf7e2a95c3973bcf2235bfe7657c.mp3'
+const SOURCE='/12月20日.mp3'
 const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}}
 
 export default function GlobalMusic(){
