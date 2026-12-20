@@ -1,3 +1,4 @@
+import {due} from './supabase/functions/manmen/assembly.js'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto'
@@ -35,7 +36,7 @@ if(!preview){
 }
 const innSeen={}
 function play(id,q){
- if(q.type==='sync'&&game.rev===q.rev&&!game.players.some(x=>x.trip?.end<=Date.now()))return {same:true,time:Date.now()}
+ if(q.type==='sync'&&game.rev===q.rev&&!due(game,Date.now())&&!game.players.some(x=>x.trip?.end<=Date.now()))return {same:true,time:Date.now()}
  if(q.type==='backup'){if(id!==0)throw Error('仅史官可操作');return {backup:publicArchive(game)}}
  const r=dispatch(game,id,q)
  if(r.s.rev!==game.rev){

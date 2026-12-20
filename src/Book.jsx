@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useState} from 'react'
 import {heroes,day,volume,categories,chapter,gz} from './lore'
 import {name,annual} from './game'
@@ -8,7 +9,7 @@ const statuses={pending:'待审核',draft:'草稿',published:'已刊'}
 function Issue({a}){return <small>{volume(+a.date.slice(0,4))} · {a.issue?'第'+chapter(a.issue)+'回':'自动编次'}　{a.category}</small>}
 export function Reading({a}){
  return <><div className="between"><Issue a={a}/><em className="stamp">鳗门官报</em></div>
- {a.art!=null&&<img className="illustration" alt="" src={'/tale'+a.art+'.webp'}/>}
+ {a.art!=null&&<Plate className="illustration" alt="" src={'/tale'+a.art+'.webp'}/>}
  <h2 className="story-title">{a.title||'无题'}</h2><small className="center">执笔　{a.system?'总舵':name(a.author)}　·　{a.date}</small>
  <Body html={a.html}/></>
 }
@@ -23,7 +24,7 @@ export function Book(ctx){
  <div className="search"><Search/><input placeholder="查找标题、作者或年份" value={query} onChange={e=>search(e.target.value)}/></div>
  <div className="buttons">{['全部','稿箱','收藏',...categories].map(k=><button key={k} onClick={()=>setFilter(k)} className={'chip '+(k===filter?'selected':'')}>{k}{k==='稿箱'?' '+all.filter(a=>a.status!=='published').length:''}</button>)}</div>
  {list.map(a=><button key={a.id} className="row article" onClick={()=>go('read',a.id)}>
- {a.art!=null?<img src={'/tale'+a.art+'.webp'}/>:<ScrollText/>}<span><Issue a={a}/><b>{a.title}</b><small>{a.date}　{name(a.author)} · {a.status!=='published'?statuses[a.status]:p.reads[a.id]===a.rev?'已阅':'未读'}</small></span></button>)}
+ {a.art!=null?<Plate sizes="135px" src={'/tale'+a.art+'.webp'}/>:<ScrollText/>}<span><Issue a={a}/><b>{a.title}</b><small>{a.date}　{name(a.author)} · {a.status!=='published'?statuses[a.status]:p.reads[a.id]===a.rev?'已阅':'未读'}</small></span></button>)}
  {!list.length&&<p>此处尚无文稿。</p>}</>
  }
  if(kind==='read'){

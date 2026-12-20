@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useState} from 'react'
 import {cities} from './lore'
 import {LockKeyhole,MapPin,Ship,Footprints} from 'lucide-react'
@@ -17,7 +18,7 @@ const tall=[[25,31],[62,20],[29,60],[74,53],
  [74,7],[42,7],[48,75],[35,85]]
 const roads=[[15,27,2],[27,7,2],[7,8,1],[8,9,1],[9,12,2],[12,28,1],[12,29,-2],[7,26,2],[26,20,1],[20,0,2],[0,21,-1],[0,4,-1],[4,22,2],[22,2,1],[2,23,1],[23,14,-1],[14,31,2],[31,30,2],[30,13,-2],[13,25,1],[25,24,1],[24,5,-2],[5,6,-2],[6,19,1],[19,18,-1],[18,1,2],[1,11,-2],[11,10,2],[10,17,1],[17,3,1],[3,16,1],[4,5,3],[5,3,-4],[2,25,3]]
 export function Pavilion({id}){
- if(id<4)return <img className="pavilion" src={'/town'+id+'.webp'} draggable={false} alt=""/>
+ if(id<4)return <Plate sizes="80px" className="pavilion" src={'/town'+id+'.webp'} draggable={false} alt=""/>
  const n=id-4,url='/towns.webp'
  return <span aria-hidden="true" className="pavilion" style={{
   backgroundImage:'url("'+(window.MM?.[url]||url)+'")',backgroundPosition:(n%7)*100/6+'% '+Math.floor(n/7)*100/3+'%'
@@ -42,7 +43,7 @@ export function Geography({p,s,cam,now,pos,go,narrow}){
  const detailed=cam.z>=(narrow?2.15:1.55)
  const path=(a,b,k)=>'M'+pos(a)+' Q'+between(pos(a),pos(b),k)+' '+pos(b)
  return <>
- <div className="panorama"/>
+ <Plate className="panorama" src="/world.webp" alt="" priority preview sizes={cam.z>1.55?"190vw":"cover"} draggable={false}/>
  <svg className="routes" viewBox="0 0 100 100" preserveAspectRatio="none">
  {(cam.z>1.14?roads:[[0,1,8],[0,2,-5],[2,3,6],[1,3,5],[1,2,-6]]).map(([a,b,k])=><path key={a+'-'+b} d={path(a,b,k)} vectorEffect="non-scaling-stroke"/>)}
  {s.players.filter(x=>x.trip).map(x=><path key={x.id} className={'moving'+(p.id!==x.id?' distant':'')} vectorEffect="non-scaling-stroke" d={path(x.city,x.trip.to,5)}/>)}
@@ -55,7 +56,7 @@ export function Geography({p,s,cam,now,pos,go,narrow}){
   const label=!small||important||detailed||!narrow&&[7,13,14,15,29].includes(c.id)
   return <button key={c.id} aria-label={c.name} title={c.name+(locked?' · '+c.need+' 修为':'')} onClick={()=>go('city',c.id)}
    className={'town t'+c.id+(small?' minor':'')+(home?' home':'')+(label?'':' outpost')+(important?' occupied':'')} style={{left:x+'%',top:y+'%'}}>
-   {small?<Pavilion id={c.id}/>:<img draggable={false} className="landmark" alt="" src={'/town'+c.id+'.webp'}/>}
+   {small?<Pavilion id={c.id}/>:<Plate sizes={cam.z>1.55?"42vw":"(max-width: 680px) 30vw, 225px"} draggable={false} className="landmark" alt="" src={'/town'+c.id+'.webp'}/>}
    {label&&<span className="plaque">{locked?<LockKeyhole/>:home?<MapPin fill="#ffe5a1" color="#892d1d"/>:null}{c.name}</span>}
    {members.length>0&&<span className="residents">{members.map(a=><Face key={a.id} id={a.id}/>)}</span>}
   </button>

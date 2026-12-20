@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Music2,Pause,Play,Volume2,VolumeX} from 'lucide-react'
 import './global-music.css'
 
-const SOURCE='/12月20日.mp3'
+const SOURCE='/12%E6%9C%8820%E6%97%A5.mp3'
 const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}catch{return fallback}}
 
 export default function GlobalMusic(){
@@ -38,19 +38,20 @@ export default function GlobalMusic(){
  async function toggle(){
   const el=audio.current
   if(!el)return
-  if(!el.paused){el.pause();setPlaying(false);setEnabled(false);return}
+  if(!el.paused){el.pause();setPlaying(false);setEnabled(false);started.current=false;return}
   setEnabled(true)
   try{await el.play();started.current=true;setPlaying(true)}catch{setPlaying(false)}
  }
- return <div className="global-music" role="group" aria-label="全局背景音乐控制">
+
+ return <div className="global-music" role="group" aria-label={'\u5168\u5c40\u80cc\u666f\u97f3\u4e50\u63a7\u5236'}>
   <audio ref={audio} src={SOURCE} loop preload="metadata" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
-  <span className="global-music-title"><Music2 size={16}/><span>江湖乐声</span></span>
-  <button type="button" onClick={toggle} aria-label={playing?'暂停背景音乐':'播放背景音乐'} title={playing?'暂停':'播放'}>
+  <span className="global-music-title"><Music2 size={16}/><span>{'\u6c5f\u6e56\u4e50\u58f0'}</span></span>
+  <button type="button" onClick={toggle} aria-label={playing?'\u6682\u505c\u80cc\u666f\u97f3\u4e50':'\u64ad\u653e\u80cc\u666f\u97f3\u4e50'} title={playing?'\u6682\u505c':'\u64ad\u653e'}>
    {playing?<Pause size={17}/>:<Play size={17}/>}
   </button>
-  <button type="button" onClick={()=>setMuted(v=>!v)} aria-label={muted?'取消静音':'静音'} title={muted?'取消静音':'静音'}>
+  <button type="button" onClick={()=>setMuted(v=>!v)} aria-label={muted?'\u53d6\u6d88\u9759\u97f3':'\u9759\u97f3'} title={muted?'\u53d6\u6d88\u9759\u97f3':'\u9759\u97f3'}>
    {muted?<VolumeX size={17}/>:<Volume2 size={17}/>}
   </button>
-  <input aria-label="背景音乐音量" type="range" min="0" max="1" step="0.01" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>
+  <input aria-label={'\u80cc\u666f\u97f3\u4e50\u97f3\u91cf'} type="range" min="0" max="1" step="0.01" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>
  </div>
 }

@@ -1,3 +1,4 @@
+import {assemble,due,closeDue,donation} from './assembly.js'
 import {visit} from './qilou.js'
 import {provisions,service,missions,transactions} from './economy.js'
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
@@ -56,6 +57,12 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  check(Number.isInteger(id)&&heroes[id]&&q&&typeof q.type==='string')
  const s=upgrade(structuredClone(source)),arrived=advance(s,now),p=s.players[id],date=day(now)
  provisions(s)
+ let before=source
+ if(due(s,now)){
+  transactions(s,source,{type:'sync'},now)
+  closeDue(s,now)
+  before={players:s.players.map(x=>({silver:x.silver}))}
+ }
  const admin=id===0, h=heroes[id],a=s.articles.find(t=>t.id===q.id), other=s.players.find(x=>x.id===q.to&&x!==p)
  const uid=()=>now.toString(36)+'-'+s.rev+'-'+id
  const pub=()=>check(a&&a.status==='published','本篇尚未刊行')
@@ -66,15 +73,26 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  const gain=(i,xp=10,money=0)=>{p.stats[i]=Math.min(100,p.stats[i]+1);p.xp+=xp;p.silver+=money;return stats[i]+' '+p.stats[i]+' · 修为 +'+xp+(money?' · 银两 +'+money:'')}
  const title=t=>{if(!p.titles.includes(t))p.titles.push(t)}
  let msg=arrived||''
- if(['qilou','order','signBill','clearDish','drink','poem','acceptJob','settleJob','quitBand','donate'].includes(q.type)){
+ if(['assembly','qilou','order','signBill','clearDish','drink','poem','acceptJob','settleJob','quitBand','donate'].includes(q.type)){
   check(q.sequence===p.sequence,'账目已更新，请刷新后重试')
   p.sequence++
  }
  switch(q.type){
  case 'sync':break
+ case 'assembly':
+   transactions(s,before,{type:'sync'},now)
+   msg=assemble(s,id,q,now,uid);break
  case 'qilou':
-   transactions(s,source,{type:'sync'},now)
+   transactions(s,before,{type:'sync'},now)
+   if(q.action==='reserve'){
+    const room=q.items?.[1]
+    check(!s.players.some(x=>x.qilou?.reservation?.end>now&&
+     (x.id===id||x.qilou.reservation.room===room||x.qilou.reservation.npc===q.npc)),'席位或艺人已约，请稍候再试')
+   }
    msg=visit(p,q,now)
+   if(['solo','dance','qin','concert','requestSong'].includes(q.action)){
+    s.showtime={host:id,at:now,npc:q.action==='qin'?0:q.action==='dance'?2:q.npc,ensemble:q.action==='concert',song:q.action==='requestSong'?q.items[0]:0}
+   }
    break
  case 'order':case 'signBill':case 'clearDish':case 'drink':case 'poem':
    msg=service(s,id,q,now,uid);break
@@ -89,7 +107,9 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    s.lastCup={id,at:now}
    break}
  case 'collect':case 'donate':case 'letter':case 'openLetter':
-   msg=sharedAction(s,id,q,now,uid);break
+   msg=sharedAction(s,id,q,now,uid)
+   if(q.type==='donate')donation(s,id,q,now)
+   break
  case 'seat':case 'roll':case 'bid':case 'open':case 'leave':
    msg=diceAction(s,id,q,now,uid,rand);break
  case 'festival':{
@@ -172,7 +192,7 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    pub();a.comments.push({id:uid(),author:id,date,quote:String(q.quote||'').slice(0,120),body:str(q.body,500)});msg='批注已落笔';break}
  default:throw Error('未知指令')
  }
- if(q.type!=='qilou')transactions(s,source,q,now)
+ if(q.type!=='qilou'&&q.type!=='assembly')transactions(s,before,q,now)
  if(q.type!=='sync')s.rev++
  return {s,msg,id:q.id}
 }

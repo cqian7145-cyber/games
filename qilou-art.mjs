@@ -78,3 +78,4 @@ for(const [group,keys,xs,ys] of [
 if(files.size!==123)throw Error('绮梦楼素材数有误 '+files.size)
 fs.writeFileSync(dest+'index.json',JSON.stringify([...files],null,2))
 console.log('绮梦楼 · 已导出 '+files.size+' 张素材')
+await import('./lantern-art.mjs')

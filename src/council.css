@@ -1,0 +1,46 @@
+.sheet.council{width:min(100%,740px);max-height:min(94dvh,1040px);background:#f4ebd4}
+.council>.content{padding:0;overscroll-behavior:contain}
+.jy{--pine:#123934;--brass:#d8b370;--ink:#1a322e;font:16px/1.55 var(--serif);color:var(--ink);overflow-wrap:anywhere}
+.jy-cover,.jy-panel{position:relative;isolation:isolate;overflow:hidden;color:#fff0cf;background:#142e2a}
+.jy-cover{display:flex;align-items:end;height:clamp(155px,33dvh,314px);padding:clamp(16px,4vw,28px)}
+.jy-cover img,.jy-panel img,.jy-panel:before,.jy-cover:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover}
+.jy-cover:before,.jy-panel:before{content:"";background:linear-gradient(0deg,#0b1c1bf5,#0c232475 38%,transparent 74%);z-index:-1}
+.jy-cover h2{margin:2px 0;color:#ffdda0;font:normal clamp(30px,7vw,44px)/1.25 var(--kai);letter-spacing:.09em;text-shadow:0 2px 8px #130c06}
+.jy-cover span,.jy-panel small,.jy-cover small{font-size:14px;color:#fde5b6;letter-spacing:.04em}
+.jy-menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--pine);border-block:1px solid var(--brass);position:sticky;top:0;z-index:2}
+.jy-menu button{display:grid;gap:4px;place-items:center;color:#ecd8b1;font:16px var(--kai);padding:10px 0;border-bottom:3px solid transparent}
+.jy-menu [aria-pressed=true]{background:#274e42;color:#ffe5a0;border-color:#e4ba76}
+.jy svg{width:19px;height:19px;flex-shrink:0}
+.jy-page{padding:20px max(16px,env(safe-area-inset-right)) calc(26px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.jy h3,.jy-line,.jy-link,.jy-issue summary{display:flex;align-items:center;gap:9px}
+.jy h3{margin:4px 0;color:#15382f;font:600 21px/1.45 var(--kai)}
+.jy p{margin:.55em 0;line-height:1.65}
+.jy-seats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 4px;margin:17px 0 23px}
+.jy-seats button{display:grid;justify-items:center;gap:3px;min-width:0;font:16px/1.4 var(--kai)}
+.jy-seats .face{width:clamp(43px,12vw,65px);height:auto;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 2px #f4ebd4,0 0 0 3px #b39153;margin:3px auto 6px}
+.jy-page small{font-size:14px;color:#635d49}
+.jy-two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.jy-panel{min-width:0;height:clamp(105px,16dvh,162px);display:flex;align-items:end;padding:11px;text-align:left;border:1px solid #b5965a}
+.jy-panel:before{background:linear-gradient(0deg,#0c2524,#14261a8f 44%,transparent)}
+.jy-panel span{font:21px var(--kai)}
+.jy-panel small{display:block;color:#f6dfb0;margin-top:3px}
+.jy-link,.jy-issue summary{width:100%;min-height:46px;text-align:left;font:18px var(--kai);color:#754328;border-bottom:1px solid #b491532e;cursor:pointer}
+.jy-link svg:last-child{margin-left:auto}
+.jy article{border-bottom:1px solid #b290574d;padding:14px 0;display:flow-root}
+.jy article:first-child{padding-top:0}
+.jy-stamp{float:right;width:70px;aspect-ratio:1;object-fit:cover;margin-left:12px;border:2px double #aa854b;border-radius:4px}
+.jy progress{width:100%;display:block;accent-color:#276254;margin:8px 0}
+.jy-issue summary{color:#f8e6bb;background:var(--pine);padding:12px 16px}
+.jy form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);padding:14px 0}
+.jy label,.jy input,.jy textarea,.jy select,.jy .btn{min-width:0;max-width:100%;white-space:normal}
+.jy input:not([type=checkbox]),.jy textarea,.jy select{display:block;width:100%;border:1px solid #bd9c67;background:#fffcf0;padding:9px;font-size:16px}
+.jy input[type=checkbox]{width:18px;vertical-align:middle}
+.jy select{width:96px}
+.jy textarea{resize:vertical}
+.jy-vote{width:100%;min-height:45px;display:flex;justify-content:space-between;text-align:left;gap:8px;margin:8px 0;border:1px solid #b79d68;background:linear-gradient(to right,#c6d4bb var(--tally),#faf5e5 var(--tally));padding:9px 12px}
+.jy-vote b{flex-shrink:0}
+.jy-vote:disabled{opacity:1;cursor:default}
+.jy-proof{margin-top:10px;padding:10px 14px;border-left:3px solid #a6653e;background:#f9f3de}
+.jy :focus-visible{outline:3px solid #c47f33;outline-offset:-3px}
+@media(max-width:580px){.jy-seats{grid-template-columns:repeat(3,minmax(0,1fr))}.jy-menu button{font-size:15px}.jy-cover span{font-size:13px}.jy-panel span{font-size:19px}}
+@media(max-height:500px){.jy-cover{height:124px}.jy-menu button{display:flex;justify-content:center;padding:8px 0}}

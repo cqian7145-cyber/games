@@ -1,3 +1,4 @@
+import {due} from './assembly.js'
 import { createClient } from 'npm:@supabase/supabase-js@2.112.3'
 import {compose} from './scribe.js'
 import { dispatch, fresh, view, publicArchive } from './game.js'
@@ -59,7 +60,7 @@ Deno.serve(async req=>{
     old.innSeen=seen
     row.rev++
    }
-   if(q.type==='sync'&&q.rev===old.rev&&!old.players.some((p:any)=>p.trip&&p.trip.end<=Date.now()))return json({same:true,seen,time:Date.now()})
+   if(q.type==='sync'&&q.rev===old.rev&&!due(old,Date.now())&&!old.players.some((p:any)=>p.trip&&p.trip.end<=Date.now()))return json({same:true,seen,time:Date.now()})
    const {s,msg,id:article}=dispatch(old,id,q)
    if(s.rev!==old.rev||!row.body){
     await images(s,true)

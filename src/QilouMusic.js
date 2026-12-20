@@ -8,16 +8,17 @@ const phrases=[
 export function useCue(){
  const audio=useRef(null)
  useEffect(()=>()=>{audio.current?.close().catch(()=>{})},[])
- return i=>{
+ return (i,variant=0)=>{
   if(!window.AudioContext)return
   try{
    const c=audio.current??=new AudioContext()
    c.resume().catch(()=>{})
    if(i===null)return
-   phrases[i].forEach((semitones,k)=>{
+   const notes=variant?[...phrases[i].slice(2),7,4,0]:phrases[i]
+   notes.forEach((semitones,k)=>{
     const t=c.currentTime+k*(i===2 ? .28 : .45)
     const o=c.createOscillator(),g=c.createGain()
-    o.frequency.value=293.66*2**(semitones/12)
+    o.frequency.value=(variant?329.63:293.66)*2**(semitones/12)
     o.type=i%2?'triangle':'sine'
     g.gain.setValueAtTime(.0001,t)
     g.gain.exponentialRampToValueAtTime(.095,t+.014)

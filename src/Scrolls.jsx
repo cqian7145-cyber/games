@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useState} from 'react'
 import {Feather,Gift,ChevronRight,Bird} from 'lucide-react'
 import {heroes,cities,day} from './lore'
@@ -10,7 +11,7 @@ export function scene(c){
 export function Art({tile,title,subtitle,children}){
  const url='/paint-'+tile+'.webp'
  return <div className={'painting '+tile}>
-  <img src={window.MM?.[url]||url} alt="" draggable={false} onError={e=>{e.currentTarget.hidden=true}}/>
+  <Plate priority preview src={window.MM?.[url]||url} alt="" draggable={false} onError={e=>{e.currentTarget.hidden=true}}/>
   <div><small>{subtitle}</small><h2>{title}</h2></div>{children}
  </div>
 }

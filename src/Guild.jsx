@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useRef,useState} from 'react'
 import {Landmark,Mail,Dices,Check,ChevronRight,ChevronLeft,ScrollText,Maximize2,Minimize2,BookOpen} from 'lucide-react'
 import {heroes,day} from './lore'
@@ -30,7 +31,7 @@ function Mist(){
 function Valley({s,go,compact=false}){
  const lv=stage(s)
  return <button className={'dream-valley'+(compact?' compact':'')} onClick={()=>go(compact?'build':'eras')} aria-label={compact?'进入山河筑梦':'五境回望'}>
-   <img key={lv} className="valley-land" src={art('level'+lv)} alt={realms[lv-1][0]+'全景'}/>
+   <Plate priority preview sizes="(max-width:720px) 100vw, 850px" key={lv} className="valley-land" src={art('level'+lv)} alt={realms[lv-1][0]+'全景'}/>
    <Mist/>
    <span className="land-copy"><small>筑城总舵 · {realmName(lv)}</small>
     <strong>虚假的鳗</strong>
@@ -56,7 +57,7 @@ function Realms({s}){
  const [title,verse]=realms[n-1]
  return <div className="dream-realms">
   <div className={'dream-painting'+(zoom?' closer':'')}>
-   <div className="scroll-land"><img key={n} src={art('level'+n)} alt={title+'全景'}/></div>
+   <div className="scroll-land"><Plate sizes="(max-width:600px) 190vw, 1024px" key={n} src={art('level'+n)} alt={title+'全景'}/></div>
    <button aria-label={zoom?'还原全景':'放大画卷'} onClick={()=>expand(!zoom)}>{zoom?<Minimize2/>:<Maximize2/>}</button>
   </div>
   <div className="dream-eras">{realms.map(([r],i)=><button key={r} aria-pressed={n===i+1} className={i<level?'reached':''} onClick={()=>show(i+1)}>
@@ -76,7 +77,7 @@ function Meter({percent,preview=percent}){
  </span>
 }
 function Material({kind}){
- return <img alt="" src={art(kind)} className="material-icon"/>
+ return <Plate sizes="78px" alt="" src={art(kind)} className="material-icon"/>
 }
 function Purse({p,s,now,run}){
  const [busy,set]=useState(false)
@@ -99,7 +100,7 @@ function SiteTile({b,s,go,index}){
  const {total,step,percent,finished}=siteInfo(s,b)
  return <button onClick={()=>go('site',b.key)} className={'site-tile at-'+step} aria-label={b.name+' · '+phases[step]}>
   <span className="site-sketch">
-   <img loading={index<2?'eager':'lazy'} key={step} src={art(b.key+'-'+step)} alt={b.name+phases[step]}/>
+   <Plate sizes="(max-width: 700px) 47vw, 300px" loading={index<2?'eager':'lazy'} key={step} src={art(b.key+'-'+step)} alt={b.name+phases[step]}/>
    <span className="site-tab">{phases[step]}</span>
    {finished&&<span className="red-mark">落成</span>}
   </span>
@@ -145,7 +146,7 @@ function Merit({s,panel}){
    </select>
   </div>
   <div className="merit-stone">
-   <img alt="" src={art('stele')}/>
+   <Plate alt="" src={art('stele')}/>
    <div className="merit-carving" key={key}>
     <small>{b?finished?moment(finished)+' 落成':phases[siteInfo(s,b).step]:'丙午年 · 鳗门初立'}</small>
     <h2>{b?b.name+'碑记':'六侠功德碑'}</h2>
@@ -187,7 +188,7 @@ function Site({b,s,p,go,run}){
  const peek=preview&&!finished
  return <>
   <div className="site-art" ref={scene}>
-   <img key={peek?'preview':step} src={art(b.key+'-'+(peek?3:step))} alt={b.name+(peek?'落成预览':phases[step])}/>
+   <Plate priority preview sizes="(max-width:720px) 100vw, 850px" key={peek?'preview':step} src={art(b.key+'-'+(peek?3:step))} alt={b.name+(peek?'落成预览':phases[step])}/>
    <span className="site-tab">{peek?'落成预览':phases[step]}</span>
    {finished?<span className="red-mark">落成</span>:<button className="land-action" disabled={busy} aria-pressed={peek} onClick={()=>show(!peek)}>{peek?'回到工地':'预览落成'}</button>}
    {offering&&<div key={offering.id} className={'material-flight '+offering.kind} aria-hidden="true" onAnimationEnd={e=>{if(e.target===e.currentTarget)fly(null)}}>

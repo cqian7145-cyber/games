@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useState} from 'react'
 import {ChevronLeft,ChevronRight,Download,LockKeyhole,Stamp} from 'lucide-react'
 import {cities,heroes,chapter} from './lore'
@@ -64,7 +65,7 @@ export function Album({s,p,go}){
  const list=filter===1?owned:filter===2?missing:[...owned,...missing]
  return <>
   <button className="latest-view" onClick={()=>go('print',latest.id)} aria-label={'欣赏'+latest.name+'纪念画'}>
-   <img alt="" src={painting(latest.id)}/>
+   <Plate alt="" src={painting(latest.id)}/>
    <span><small>{heroes[p.id].name} · 第{chapter(count)}印</small>
     <b>{latest.name} · {scenes[latest.id][0]}</b>
     <small>{firstVisit(s,p,latest)}　赏画 ›</small></span>
@@ -95,7 +96,7 @@ export function Print({s,p,back,previous,replace,panel}){
  return <>
   <article className="folio">
    <div className="between"><span>{city.region} · {city.name}</span><span>第{chapter(i+1)}印</span></div>
-   <img className="souvenir-picture" src={src} alt={city.name+'纪念画 · '+title}/>
+   <Plate priority preview sizes="100vw" className="souvenir-picture" src={src} alt={city.name+'纪念画 · '+title}/>
    <div className="colophon">
     <div><h2>{title}</h2><p>{verse.split('，')[0]}，<br/>{verse.split('，')[1]}</p></div>
     <Seal city={city}/>

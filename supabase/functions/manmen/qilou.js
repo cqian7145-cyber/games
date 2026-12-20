@@ -10,6 +10,10 @@ export const cast = [
  ['murong-wan','慕容晚','金翎舞姬',34,108,'扇舞','金乌西沉','fan']
 ].map(([key,name,title,age,fee,art,song,favorite])=>({key,name,title,age,fee,art,song,favorite}))
 
+export const suites=['月白琴室','牡丹镜阁','海棠舞榭','紫藤书斋','茉莉茶寮','金翎水阁']
+export const drinks=[['茉莉春茶',12],['梅子酒',20],['梨花白',38]]
+export const tracks=i=>[cast[i].song,['寒江雪','渡口春','踏莲歌','梅边笛','柳堤晚','金翎引'][i]]
+export const keepsakes=['听潮知音','扇底故人','落花舞伴','灯下同书','茉莉旧交','金翎同游']
 const goods = [
  ['酒','plum','青梅小酿',20,'酸甜微醺'], ['酒','flower','桂花稠酒',26,'香甜糯润'],
  ['酒','bamboo','竹叶青',32,'清苦回甘'], ['酒','pear','梨花白',38,'冷香轻盈'],
@@ -51,6 +55,21 @@ export function quote(i,action,items=[]){
   ensure(list.filter(x=>x.kind==='酒').length<=1,'一席限一坛酒')
   return {price:list.reduce((n,x)=>n+x.price,0),name:list.map(x=>x.name).join('、'),gain:Math.min(5,list.length+1)}
  }
+ if(action==='concert'){
+  ensure(!items.length,'曲目有误')
+  return {name:'群芳献艺 · 秦淮六叠',price:88,gain:5}
+ }
+ if(action==='reserve'||action==='requestSong'){
+  const [song,room,drink]=items
+  ensure(song===0||song===1,'请选择曲目')
+  const name=cast[i].art+' · '+tracks(i)[song]
+  if(action==='requestSong'){
+   ensure(items.length===1,'曲目有误')
+   return {name,price:48,gain:5}
+  }
+  ensure(items.length===3&&Number.isInteger(room)&&suites[room]&&Number.isInteger(drink)&&drinks[drink],'请选择雅间和茶酒')
+  return {price:88+drinks[drink][1],name:suites[room]+' · '+drinks[drink][0]+' · '+name,gain:6}
+ }
  const act=services(i).find(x=>x.key===action)
  ensure(act&&!items.length,'无此项目')
  return act
@@ -77,8 +96,13 @@ export function visit(p,q,now){
  }else if(action==='story'){
   ensure(f.favor>=storyGates[f.chapter],'这一段往事，她还未说起')
   f.chapter++
+  if(f.chapter===3&&!p.titles.includes(keepsakes[i]))p.titles.push(keepsakes[i])
  }else if(action==='news'){
   f.heard=(f.heard||0)+1
+ }else if(action==='reserve'){
+  house.reservation={room:items[1],drink:items[2],song:items[0],npc:i,end:now+900000}
+  house.host=i
+  house.table=[]
  }else if(action==='call'){
   ensure(house.host!==i,'她已在席间')
   house.host=i

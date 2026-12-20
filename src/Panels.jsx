@@ -12,6 +12,7 @@ import {Atlas,Pavilion} from './Atlas'
 import Tavern from './Tavern'
 import {Album,Print} from './Album'
 import {visitedCities} from './game'
+const Council=React.lazy(()=>import('./Council.jsx'))
 export function Panels(ctx){
  const {s,p,me,go,run,back,now,notify,reset,panel:{kind,arg},unread}=ctx
  const [mode,setMode]=useState(1),[result,setResult]=useState('')
@@ -20,6 +21,7 @@ export function Panels(ctx){
  const at=x=>x.trip?'前往'+cities[x.trip.to].name:cities[x.city].name
  const row=h=><button key={h.id} className="row" onClick={()=>go('hero',h.id)}><Face id={h.id}/><span><b>{h.name}{h.id===me?' · 我':''}</b><small>{h.alias}　Lv.{level(s.players[h.id])}</small></span><small>{at(s.players[h.id])}</small></button>
  if(['build','site','eras','merit'].includes(kind))return <Guild {...ctx}/>
+ if(kind==='council')return <Council {...ctx}/>
  if(kind==='work')return <Livelihood {...ctx}/>
  if(kind==='dice')return <Tavern {...ctx}/>
  if(['letter','write'].includes(kind))return <Mailbox {...ctx}/>

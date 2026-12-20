@@ -9,7 +9,7 @@ import './style.css'
 import GlobalMusic from './GlobalMusic.jsx'
 const Qilou=lazy(()=>import('./qilou.js'))
 const Editor=lazy(()=>import('./Editor'))
-const titles={qilou:'绮梦楼 · 十里红妆',hero:'侠客小传',sect:'门派总舵',atlas:'九州舆图',album:'九州山河图鉴',print:'山河纪念画',city:'江湖行旅',news:'春秋书院',editor:'春秋书院 · 执笔修史',read:'鳗门列传',settings:'江湖设置',history:'春秋史册',quest:'章回副本',encounter:'江湖奇遇',gather:'归筑之约',inbox:'飞鸽传书',letter:'尺素往来',write:'飞鸽传书',dice:'醉仙楼 · 一醉江湖',work:'江湖营生',build:'门派共建 · 山河筑梦',site:'营造详情',merit:'六侠功德碑',eras:'五境回望'}
+const titles={council:'六侠聚义堂',qilou:'绮梦楼 · 秦淮风月',hero:'侠客小传',sect:'门派总舵',atlas:'九州舆图',album:'九州山河图鉴',print:'山河纪念画',city:'江湖行旅',news:'春秋书院',editor:'春秋书院 · 执笔修史',read:'鳗门列传',settings:'江湖设置',history:'春秋史册',quest:'章回副本',encounter:'江湖奇遇',gather:'归筑之约',inbox:'飞鸽传书',letter:'尺素往来',write:'飞鸽传书',dice:'醉仙楼 · 一醉江湖',work:'江湖营生',build:'门派共建 · 山河筑梦',site:'营造详情',merit:'六侠功德碑',eras:'五境回望'}
 function App(){
  const [session,setSession]=useState(),[stack,nav]=useState([]),[now,tick]=useState(Date.now()),[message,say]=useState(''),[error,fail]=useState('')
  const timer=useRef(),scroll=useRef(),queue=useRef(Promise.resolve()),offset=useRef(0)
@@ -33,7 +33,7 @@ function App(){
   const t=setInterval(()=>tick(Date.now()+offset.current),1000)
   let pending=false
   const sync=async()=>{if(document.hidden||pending)return;pending=true;try{await run({type:'sync',inn:panel?.kind==='dice'})}finally{pending=false}}
-  const st=setInterval(sync,panel?.kind==='dice'?1800:15000)
+  const st=setInterval(sync,panel?.kind==='dice'?1800:['council','qilou'].includes(panel?.kind)?2400:15000)
   document.addEventListener('visibilitychange',sync)
   return ()=>{clearInterval(t);clearInterval(st);document.removeEventListener('visibilitychange',sync)}
  },[session?.me,panel?.kind])
@@ -62,7 +62,16 @@ function App(){
  </section></div>}{message&&<div className="toast" role="status">{message}</div>}</>
 }
 createRoot(document.getElementById('root')).render(<><App/><GlobalMusic/></>)
-if(location.protocol!=='file:'&&import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn)
+const nativeShell='__TAURI_INTERNALS__' in window||location.protocol==='tauri:'||/^(?:asset|tauri)\.localhost$/.test(location.hostname)
+if(import.meta.env.PROD&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ if(nativeShell){
+  navigator.serviceWorker.getRegistration('/').then(r=>{
+   if(r?.active?.scriptURL===location.origin+'/sw.js')return r.unregister()
+  }).catch(()=>{})
+ }else if(!document.querySelector('meta[name=private-game]')){
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(console.warn)
+ }
+}
 
 import './paper.css'
 import './scroll.css'

@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import Feast from './Feast'
 import React,{useEffect,useState} from 'react'
 import {Dices,Eye,EyeOff,Volume2,VolumeX,Users,X,ScrollText,Trophy,ChevronLeft,ChevronRight,Check} from 'lucide-react'
@@ -28,21 +29,21 @@ function Hand({dice,face,display=false}){
  return <span className="hand" aria-hidden={display||undefined}>{dice.map((v,i)=><Die value={v} index={i} key={i} hit={face&&matches([v],face)}/>)}</span>
 }
 function Candle({extra=''}){
- return <span className={'inn-candle '+extra}><img alt="" src={art('candle')}/><i/></span>
+ return <span className={'inn-candle '+extra}><Plate alt="" src={art('candle')}/><i/></span>
 }
 function Steam(){
  return <span className="inn-vapor"><i/><i/><i/></span>
 }
 function Lanterns(){
- return <>{['left','right'].map(side=><div className={'inn-lamp '+side} key={side}><img alt="" src={art('lantern')}/></div>)}</>
+ return <>{['left','right'].map(side=><div className={'inn-lamp '+side} key={side}><Plate alt="" src={art('lantern')}/></div>)}</>
 }
 function Scenery(){
 
  return <div className="inn-scenery" aria-hidden="true">
-  <div className="inn-view"><img alt="" src={art('night')}/><i/></div>
+  <div className="inn-view"><Plate priority preview sizes="cover" alt="" src={art('night')}/><i/></div>
   <div className="inn-shade"/>
-  <img className="inn-screen" alt="" src={art('screen')}/>
-  <div className="inn-sill"><img alt="" src={art('wine')}/><Steam/></div>
+  <Plate className="inn-screen" alt="" src={art('screen')}/>
+  <div className="inn-sill"><Plate alt="" src={art('wine')}/><Steam/></div>
   <Candle extra="hearth"/>
   <Lanterns/>
   {Array.from({length:14},(_,i)=><i className="inn-mote" key={i} style={{left:((i*43)%97)+'%',top:((i*29)%75+20)+'%',animationDelay:-i*.76+'s',animationDuration:6+i%6+'s'}}/>)}
@@ -74,7 +75,7 @@ function Place({id,pos,me,t,seen,now,show}){
  return <button className={'inn-seat place'+pos+(lit?' lit':'')+(joined?' seated':'')+(active?' taking-turn':'')+(winner?' victorious':'')}
   aria-label={label+' · '+state+(active?' · 正在叫骰':'')} aria-pressed={joined||false} onClick={()=>show(id)}>
   <span className="inn-bust" key={id+'-'+state+'-'+!!joined}>
-   <img src={art(id)} alt=""/>
+   <Plate src={art(id)} alt=""/>
   </span>
   <span className="inn-plaque"><i/>{label}{active&&<em>叫骰</em>}</span>
  </button>
@@ -84,13 +85,13 @@ function Table({t,me,seen,now,show,cover,roundKey}){
  const phase=over?'opening':playing?(cover?'covered':'rolling'):'ready'
  return <div className={'inn-stage '+phase}>
   <div className="inn-board" aria-hidden="true">
-   <img alt="" className="wood-table" src={art('table')}/>
+   <Plate alt="" className="wood-table" src={art('table')}/>
    <Candle extra="table-light"/>
    <Steam/>
   </div>
   {seatsFor(t).map((id,pos)=><Place key={pos} {...{id,pos,me,t,seen,now,show}}/>)}
   <div className="inn-play" key={roundKey+'-'+phase}>
-   <img className="inn-shaker" src={art('cup')} alt="龙纹骰盅"/>
+   <Plate className="inn-shaker" src={art('cup')} alt="龙纹骰盅"/>
    {!playing&&!over&&<Hand display dice={[2,4,1,5,6]}/>}
    {playing&&<div className="cup">{cover?<span>盅中藏骰</span>:<Hand dice={t.hands[me]}/>}</div>}
    {over&&<><div className="winning-hand"><Hand dice={t.hands[t.result.winner]} face={last.face}/></div>
@@ -106,7 +107,7 @@ function Lobby({s,me,busy,act,cool}){
  const opens=s.tables.filter(x=>x.phase==='waiting'&&x.seats.length<6&&!x.seats.includes(me))
  return <div className="inn-controls idle">
   {opens.map(x=><div className="join-table" key={x.id}>
-   <img alt="" src={art(x.host)}/><span>{seatName(x.host)}的酒桌<small>{x.seats.length} / 6 席 · {cities[x.city].name}</small></span>
+   <Plate alt="" src={art(x.host)}/><span>{seatName(x.host)}的酒桌<small>{x.seats.length} / 6 席 · {cities[x.city].name}</small></span>
    <button className="inn-btn red" disabled={busy} onClick={()=>act('seat',{table:x.id})}>入座</button></div>)}
   <div className="inn-ruleline"><span>五骰酒令</span></div>
   <div className="inn-choose">
@@ -194,7 +195,7 @@ function Portrait({id,me,t,seen,now,close,show}){
   <button className="inn-icon" aria-label="收起" onClick={close}><X/></button>
   {!guest&&<><button className="inn-prev" onClick={()=>show((id+5)%6)} aria-label="上一位"><ChevronLeft/></button>
   <button className="inn-next" onClick={()=>show((id+1)%6)} aria-label="下一位"><ChevronRight/></button></>}
-  <img src={art(id)} alt={seatName(id)} key={id}/>
+  <Plate src={art(id)} alt={seatName(id)} key={id}/>
   <div>
    <small>{guest?'酒馆陪练':h.role}　·　{status(id,me,t,seen,now)}</small>
    <h2>{seatName(id)}</h2>
@@ -244,13 +245,13 @@ export default function Tavern(ctx){
   </div>
   <div className="inn-main" inert={page!==null}>
    <header className="inn-heading">
-    <h1><img alt="醉仙楼" src={art('title')}/><b>鳗门</b></h1>
+    <h1><Plate alt="醉仙楼" src={art('title')}/><b>鳗门</b></h1>
     <div>天下江湖千般远，醉仙楼中有故人。</div>
    </header>
    <Table {...control}/>
    {t?<Round key={roundKey} {...control}/>:<Lobby {...{s,me,act,busy,cool}}/>}
   </div>
-  {toast&&<div key={toast.at} role="status" className="inn-cheers"><img src={art(cheer.id)} alt=""/><div><b>{seatName(cheer.id)} · 举杯</b><br/>{toasts[cheer.id]}</div></div>}
+  {toast&&<div key={toast.at} role="status" className="inn-cheers"><Plate src={art(cheer.id)} alt=""/><div><b>{seatName(cheer.id)} · 举杯</b><br/>{toasts[cheer.id]}</div></div>}
   {page!==null&&<div className="inn-overlay" onClick={e=>{if(e.target===e.currentTarget)close()}}>
    {typeof page==='number'?<Portrait {...{id:page,me,t,seen,now,close,show}}/>:<Booklet {...{page,p,t,close}}/>}
   </div>}

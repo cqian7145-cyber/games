@@ -1,3 +1,4 @@
+import {Plate} from './Plate'
 import React,{useState,useEffect,useRef} from 'react'
 import {ChevronLeft,Volume2,VolumeX,X,ScrollText,Feather,Users,Coins,ChevronRight} from 'lucide-react'
 import {heroes,day} from './lore'
@@ -26,7 +27,7 @@ function Menu({items,set,tab,change,bill,pay,p,s,me,busy,submit}){
    const number=items.filter(x=>x===i).length
    const locked=i===7&&!s.gathered
    return <div key={i} className="menu-row">
-    <img alt="" loading="lazy" src={item(i)}/>
+    <Plate alt="" sizes="94px" loading="lazy" src={item(i)}/>
     <div><b>{name}</b>　{cost} 两
      {taste&&<small>{taste}</small>}{locked&&<small>六侠齐聚筑城后启封</small>}
     </div>
@@ -80,7 +81,7 @@ function ToastChoice({f,me,send,selected,choose,now,busy,open}){
  const alone=order.bill==='self'&&share
  return <div className="menu-scroll pour-choice">
   <select aria-label="选用酒坛" value={order.id} onChange={e=>choose(e.target.value)}>{available.map((o,i)=><option key={o.id} value={o.id}>{i+1} · {wines[o.items.find(x=>x<8)][0]} · {friend(o.host)} · {modes[o.bill]}</option>)}</select>
-  <img src={item(wine)} alt={menu[wine][0]}/><p>{wines[wine][2]}</p>
+  <Plate src={item(wine)} alt={menu[wine][0]}/><p>{wines[wine][2]}</p>
   {ask?<p>{friend(ask.id)}相邀 · {styles[ask.style]}<br/>{ask.ready.length} / {ask.members.length} 人应邀 · 余 {Math.ceil((120000-now+ask.at)/1000)} 秒</p>:<>
    <div className="feast-tabs">{styles.map((v,i)=><button key={i} aria-pressed={i===style} onClick={()=>pick(i)}>{v}</button>)}</div>
    {style>0&&style<4&&<select aria-label="敬酒对象" value={to} onChange={e=>target(+e.target.value)}>{heroes.filter(h=>h.id!==me).map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</select>}
@@ -99,7 +100,7 @@ function Poem({f,send,busy}){
 }
 function Invite({me,seen,now,busy,send}){
  const [sent,done]=useState([])
- return <div className="menu-scroll seated"><small>以飞鸽传书相邀，故人登录后可见。</small>{heroes.filter(h=>h.id!==me).map(h=><section className="between" key={h.id}><img src={face(h.id)} alt=""/><div>{h.name}<small>{now-(seen[h.id]||0)<48000?'楼中':'未入席'}</small></div>
+ return <div className="menu-scroll seated"><small>以飞鸽传书相邀，故人登录后可见。</small>{heroes.filter(h=>h.id!==me).map(h=><section className="between" key={h.id}><Plate src={face(h.id)} alt=""/><div>{h.name}<small>{now-(seen[h.id]||0)<48000?'楼中':'未入席'}</small></div>
   <button className="choose-wine" disabled={busy||sent.includes(h.id)} onClick={async()=>{if(await send({type:'letter',to:h.id,body:'临江雅座，温酒一壶。若得片刻闲，来醉仙楼叙叙旧吧。',silver:0,gift:'',nonce:'invite-'+me+'-'+Date.now()}))done([...sent,h.id])}}>{sent.includes(h.id)?'已寄':'寄请帖'}</button>
  </section>)}</div>
 }
@@ -176,21 +177,21 @@ export default function Feast({s,p,me,now,run,go,seen,reset,Scenery,muted,mute,p
   </div>
   <div className="river-suite" inert={page!==''}>
    <div className="river-scene" data-hero={me}>
-    <div className="window-cloud" aria-hidden="true"/><header className="inn-heading"><h1><img alt="醉仙楼" src={image('inn-title')}/><b>鳗门</b></h1><div>临江雅座 · {late?'夜深':'月夜'} · {rain?'微雨':'风清'}</div></header>
+    <div className="window-cloud" aria-hidden="true"/><header className="inn-heading"><h1><Plate alt="醉仙楼" src={image('inn-title')}/><b>鳗门</b></h1><div>临江雅座 · {late?'夜深':'月夜'} · {rain?'微雨':'风清'}</div></header>
     <div className="river-name"><b>{friend(me)}</b><em>六侠</em></div>
-    <div className="hostess" key={npc+'-'+f.round}><img src={face(npc)} alt={npc===6?'青禾':'桃夭'}/>{top&&<img className="serving" src={item(top.items[0])} alt=""/>}</div>
-    <div className="river-hero"><img src={face(me)} alt={friend(me)+'正面立绘'}/></div>
+    <div className="hostess" key={npc+'-'+f.round}><Plate src={face(npc)} alt={npc===6?'青禾':'桃夭'}/>{top&&<Plate className="serving" src={item(top.items[0])} alt=""/>}</div>
+    <div className="river-hero"><Plate src={face(me)} alt={friend(me)+'正面立绘'}/></div>
     <div className="feast-board">
-     <img className="board-wood" src={image('inn-table')} alt=""/>
-     {plates.length<3&&<img className="poem-scroll" src={ware(11)} alt=""/>}
-     {plates.map(({k,id},i)=><img key={id} className={'course dish'+i} style={{'--i':i}} src={item(k)} alt={menu[k][0]}/>)}
-     {wine!=null&&<img key={top?.id+'-'+wine} className="served-wine" src={item(wine)} alt={wines[wine][0]}/>}
-     <img className="goblet" src={image('feast-dish19')} alt="酒盏"/>
-     <span className="inn-candle board-candle"><img src={image('inn-candle')} alt=""/><i/></span>
-     {ritual&&<><img className="pour-pot" alt="" src={ware(8)}/><i className="wine-flow"/></>}
+     <Plate className="board-wood" src={image('inn-table')} alt=""/>
+     {plates.length<3&&<Plate className="poem-scroll" src={ware(11)} alt=""/>}
+     {plates.map(({k,id},i)=><Plate key={id} className={'course dish'+i} style={{'--i':i}} src={item(k)} alt={menu[k][0]}/>)}
+     {wine!=null&&<Plate key={top?.id+'-'+wine} className="served-wine" src={item(wine)} alt={wines[wine][0]}/>}
+     <Plate className="goblet" src={image('feast-dish19')} alt="酒盏"/>
+     <span className="inn-candle board-candle"><Plate src={image('inn-candle')} alt=""/><i/></span>
+     {ritual&&<><Plate className="pour-pot" alt="" src={ware(8)}/><i className="wine-flow"/></>}
     </div>
     {spreads>1&&!ritual&&<button className="turn-dish" onClick={()=>turn(spread+1)}>换盘 {spread+1} / {spreads} ›</button>}
-    {ritual&&<img className="raised-hand" src={ware(10)} alt="举杯"/>}
+    {ritual&&<Plate className="raised-hand" src={ware(10)} alt="举杯"/>}
     <div className="river-verse">{ritual?styles[ritual.style]+' · '+wines[ritual.wine][0]:verses[me]}</div>
    </div>
    <div className="river-dock">
@@ -210,7 +211,7 @@ export default function Feast({s,p,me,now,run,go,seen,reset,Scenery,muted,mute,p
      </div></>}
    </div>
   </div>
-  {cheer&&<div className="inn-cheers" key={cheer.at}><img src={face(cheer.id)} alt=""/><div>{friend(cheer.id)} · {styles[cheer.style]} {friend(cheer.to)}<br/>{wines[cheer.wine][2]}</div></div>}
+  {cheer&&<div className="inn-cheers" key={cheer.at}><Plate src={face(cheer.id)} alt=""/><div>{friend(cheer.id)} · {styles[cheer.style]} {friend(cheer.to)}<br/>{wines[cheer.wine][2]}</div></div>}
   {page&&<div className="feast-veil" onClick={e=>{if(e.target===e.currentTarget)open('')}}>
    <section className="feast-panel" role="dialog" aria-label="临江雅座">
     <header><h2>{{menu:'酒菜谱',cup:'斟酒 · 举杯',poem:'醉仙楼诗壁',invite:'飞鸽邀友',table:'桌上酒菜'}[page]}</h2><button aria-label="收起" className="inn-icon" onClick={()=>open('')}><X/></button></header>

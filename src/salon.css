@@ -1,0 +1,68 @@
+.ql .salon-welcome{position:absolute;bottom:5%;left:7%;height:52%;width:25%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 9px 12px #1a0611a3);animation:ql-bow 1.6s ease-out}
+.salon-river{position:absolute;top:calc(var(--t) + 74px);display:flex;justify-content:center;gap:10px;inset-inline:8px}
+.salon-river button{padding:3px 12px;color:#ffe7b9;border-block:1px solid #c3895b;background:#2c1212e8;font:17px var(--kai)}
+.ql.scene-main-hall .ql-fx:after,.salon-show:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 10%,#faaa522e,transparent 56%);animation:salon-glow 4s ease-in-out infinite alternate}
+.ql .salon-mood{width:clamp(44px,8vw,56px);aspect-ratio:1;flex-shrink:0;border:1px solid #e6b478;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #341815}
+.salon-mood img{width:100%;height:100%;object-fit:cover}
+.ql .ql-bar,.ql .ql-dock{max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right))}
+.ql .ql-sheet,.ql .ql-bottom,.ql .ql-speech,.ql .ql-actions,.ql .ql-name,.ql .ql-name span,.ql .ql-bar button{min-width:0;overflow-wrap:anywhere}
+.ql .ql-name strong{flex:none}
+.ql .ql-sheet{max-width:calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:calc(100dvh - 24px - var(--s) - var(--t));overflow-x:hidden}
+.ql .ql-sheet>*{flex-shrink:0}
+.ql .ql-gallery button{overflow:hidden}
+.salon-strip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 12px}
+.salon-strip button,.salon-poetry article button{border:1px solid #c793585e;padding:7px 12px;border-radius:3px;background:#170c12b0;font-size:16px;flex:auto}
+.salon-strip [aria-pressed=true],.salon-poetry [aria-pressed=true]{background:#742924;color:#ffe6ae;border-color:#dfa761}
+.salon-gallery>img{width:100%;height:min(50dvh,520px);object-fit:contain;margin-bottom:12px;background:#11090d}
+.salon-gallery .salon-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.salon-gallery .salon-strip button{font-size:15px;padding-inline:2px}
+.salon-gallery .ql-actions span{font-size:14px}
+.salon-programme>small{margin-top:12px}
+.salon-room{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--edge)}
+.salon-poetry p,.salon-programme p{text-align:center;color:#ffe4b6;margin:12px 0;font-size:21px}
+.salon-poetry input{background:#f7e5c5;color:#43241b;border:1px solid #cca970;padding:9px 10px;margin:5px 0 12px;width:100%;text-align:center;font-size:18px;user-select:text}
+.salon-poetry article{border-top:1px solid #b78a604d;margin-top:18px;padding:12px 0}
+.salon-show{position:absolute;inset:0;z-index:9;background:#1c080e;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:stretch;padding:calc(16px + var(--t)) 14px calc(var(--s) + 16px)}
+.salon-show h2,.salon-show .ql-actions{justify-self:center;background:#210913e6;padding:9px 16px;border-block:1px solid var(--edge);text-align:center}
+.salon-show .ql-actions{max-width:560px;width:100%}
+.salon-show .ql-figure img{height:100%;bottom:0;justify-self:center}
+.salon-pour{position:absolute;bottom:5%;right:7%;width:105px;height:130px;pointer-events:none;animation:salon-cup 3.2s both}
+.salon-pour img.ql-icon{position:absolute;top:0;right:0;width:87px;height:81px;object-fit:contain;transform-origin:28% 60%;animation:salon-tilt 3.2s both}
+.salon-pour i{position:absolute;left:20%;bottom:14%;width:3px;height:49%;transform-origin:top;background:linear-gradient(#ffe096,#fff8b0bf);animation:salon-flow 3.2s both}
+.salon-pour b{position:absolute;bottom:0;left:0;width:43px;height:22px;background:linear-gradient(90deg,#8eaca0,#f9f1ce,#8da99d);border-radius:4px 4px 70% 70%;border-top:4px solid #dfb965}
+.salon-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.salon-petals i{position:absolute;left:28%;top:-12px;width:14px;height:12px;border-radius:70% 0;background:#f9b2ac;animation:salon-fall 4.5s ease-in infinite}
+.salon-petals i:nth-child(2){left:55%;animation-delay:1s}
+.salon-petals i:nth-child(3){left:72%;animation-delay:2s}
+@keyframes salon-flow{0%,22%,79%,100%{transform:scaleY(0)}31%,68%{transform:scaleY(1)}}
+@keyframes salon-tilt{0%,95%,100%{transform:rotate(0)}25%,70%{transform:rotate(-38deg)}}
+@keyframes salon-cup{0%,100%{opacity:0}12%,88%{opacity:1}}
+@keyframes salon-fall{to{transform:translate(45px,65vh) rotate(370deg);opacity:0}}
+@keyframes salon-glow{from{opacity:.25}to{opacity:.95}}
+@media(max-width:700px) and (orientation:portrait){
+ .ql .salon-welcome{height:30%;bottom:26%;width:43%;left:3%}
+ .ql .ql-intro .ql-start{bottom:calc(4% + var(--s))}
+ .salon-river{top:calc(var(--t) + 62px);gap:4px}
+ .salon-river button{font-size:15px;padding-inline:8px}
+ .ql .ql-gallery{top:calc(110px + var(--t));bottom:calc(18% + var(--s));height:auto}
+ .ql .ql-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));bottom:calc(10px + var(--s))}
+ .ql .ql-dock button{min-height:40px}
+ .ql .ql-options{max-height:clamp(124px,25dvh,255px);overflow-y:auto;grid-template-columns:repeat(3,minmax(0,1fr));scrollbar-width:thin}
+ .ql .ql-options button{min-width:0}
+ .ql .ql-name strong{font-size:19px}
+ .ql .ql-speech{padding:10px}
+ .ql .ql-name span{font-size:13px;line-height:1.25}
+ .ql .ql-name .ql-heart{font-size:13px;white-space:nowrap}
+ .ql .ql-bar{gap:3px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .salon-river{top:calc(43px + var(--t))}
+ .salon-river button{min-height:31px;font-size:14px}
+ .ql .ql-gallery{top:calc(78px + var(--t));bottom:53px;height:auto}
+ .ql .ql-dock{width:min(94%,620px)}
+ .ql .ql-dock button{font-size:14px;padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ql .salon-pour,.ql .salon-petals{display:none}
+ .ql.scene-main-hall .ql-fx:after,.salon-show:after{animation:none}
+}

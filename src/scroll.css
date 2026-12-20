@@ -47,7 +47,7 @@ nav button.active svg{filter:drop-shadow(0 1px 6px #fcc47570)}
 .paper{background-color:var(--paper);border-radius:8px}
 .sheet{animation:unfurl .28s ease-out}
 .content{--gutter:clamp(18px,3vw,36px);padding-inline:var(--gutter)}
-.sheet-head{background:linear-gradient(100deg,#0b332dee,#265449eb,#0b332dee),url('/world.webp') 40% 60%/cover}
+.sheet-head{background:linear-gradient(100deg,#0b332dee,#265449eb,#0b332dee)}
 .paper h2,.heading{color:var(--ink)}
 .paper small{color:#695839}
 .paper .btn{border-radius:4px}
