@@ -1,7 +1,7 @@
-.global-music{position:fixed;z-index:30;right:18px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #d5b779;border-radius:999px;background:linear-gradient(120deg,#123b34f2,#092720f5);color:#f5dfad;box-shadow:0 5px 18px #071c18a6,inset 0 0 0 2px #15382f;backdrop-filter:blur(12px);font:14px/1.2 'Songti SC','STSong','SimSun',serif}
-.global-music audio{display:none}
+.global-music{position:absolute;z-index:6;top:12px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 20px);padding:8px 11px;border:1px solid #d5b779;border-radius:999px;background:linear-gradient(120deg,#123b34f2,#092720f5);color:#f5dfad;box-shadow:0 5px 18px #071c18a6,inset 0 0 0 2px #15382f;backdrop-filter:blur(12px);font:14px/1.2 'Songti SC','STSong','SimSun',serif}
+.map-hud .global-music{pointer-events:auto}.global-music audio{display:none}
 .global-music-title{display:flex;align-items:center;gap:5px;white-space:nowrap;letter-spacing:1px}
 .global-music button{width:30px;height:30px;display:grid;place-items:center;border:1px solid #c9a96e66;border-radius:50%;color:#ffe5ad;background:#ffffff0d}
 .global-music button:active{background:#c69c4b55}
 .global-music input[type=range]{width:76px;height:4px;accent-color:#e2bd75;cursor:pointer}
-@media(max-width:550px){.global-music{right:10px;bottom:calc(76px + env(safe-area-inset-bottom));gap:5px;padding:6px 8px}.global-music-title span{display:none}.global-music input[type=range]{width:58px}}
+@media(max-width:550px){.global-music{top:8px;gap:5px;padding:6px 8px;font-size:12px}.global-music-title span{display:inline}.global-music input[type=range]{width:48px}.global-music button{width:28px;height:28px}}
