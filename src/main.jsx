@@ -6,7 +6,7 @@ import World from './Map'
 import {Panels} from './Panels'
 import {Book} from './Book'
 import './style.css'
-const Qilou=lazy(()=>import('./Qilou.js'))
+const Qilou=lazy(()=>import('./qilou.js'))
 const Editor=lazy(()=>import('./Editor'))
 const titles={qilou:'绮梦楼 · 十里红妆',hero:'侠客小传',sect:'门派总舵',atlas:'九州舆图',album:'九州山河图鉴',print:'山河纪念画',city:'江湖行旅',news:'春秋书院',editor:'春秋书院 · 执笔修史',read:'鳗门列传',settings:'江湖设置',history:'春秋史册',quest:'章回副本',encounter:'江湖奇遇',gather:'归筑之约',inbox:'飞鸽传书',letter:'尺素往来',write:'飞鸽传书',dice:'醉仙楼 · 一醉江湖',work:'江湖营生',build:'门派共建 · 山河筑梦',site:'营造详情',merit:'六侠功德碑',eras:'五境回望'}
 function App(){
