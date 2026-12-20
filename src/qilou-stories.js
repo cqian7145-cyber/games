@@ -1,5 +1,5 @@
 import {heroes,cities} from './lore.js'
-import {item} from './qilou.js'
+import {item} from '../supabase/functions/manmen/qilou.js'
 
 export const scripts=[
  {
