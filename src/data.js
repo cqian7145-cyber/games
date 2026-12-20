@@ -1,5 +1,5 @@
-import {fresh,dispatch,view} from './game'
-import {cities} from './lore'
+import {fresh,dispatch,view} from './game.js'
+import {cities} from './lore.js'
 const url=import.meta.env.VITE_SUPABASE_URL,key=import.meta.env.VITE_SUPABASE_ANON_KEY
 let remoteRev,db,client,mode='local',id=Number(localStorage.getItem('hero'))||0
 export const isLocal=()=>mode==='local'
