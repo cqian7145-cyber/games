@@ -49,19 +49,19 @@ function App(){
  const go=(k,a)=>enter(k,a),reset=(k,a)=>enter(k,a,'reset'),back=()=>enter(null,null,'back'),replace=(k,a)=>enter(k,a,'replace')
  useEffect(()=>{if(scroll.current)scroll.current.scrollTop=0
  const esc=e=>{if(e.key==='Escape'&&panel)back()};window.addEventListener('keydown',esc);return ()=>window.removeEventListener('keydown',esc)},[panel])
- if(!session)return <><GlobalMusic/><main className="login"><form className="paper" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{accept(await login(f.get('email'),f.get('password')));fail('')}catch(e){fail(e.message)}}}>
+ if(!session)return <main className="login"><form className="paper" onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{accept(await login(f.get('email'),f.get('password')));fail('')}catch(e){fail(e.message)}}}>
  <h1><img src="/ink0.png" alt="鳗门六侠传"/></h1>{session===null?<><p>虚假的鳗 · 凭令入门</p>{modeName()==='云端联机'&&<input required type="email" autoComplete="username" name="email" placeholder="门中邮箱"/>}<input required autoComplete="current-password" name="password" type="password" placeholder="专属口令"/><button className="btn">进入江湖</button></>:!error&&<p>正在展卷…</p>}
- {error&&<><p>{error}</p><button type="button" onClick={logout}>重新进入</button></>}</form></main></>
+ {error&&<><p>{error}</p><button type="button" onClick={logout}>重新进入</button></>}</form></main>
  const {s,me}=session,p=s.players[me],unread=s.articles.filter(a=>a.status==='published'&&p.reads[a.id]!==a.rev)
  const ctx={me,s,p,seen,now,run,notify,panel,previous:stack.at(-2)?.kind,go,replace,back,reset,unread}
  const Page=panel?.kind==='qilou'?Qilou:panel?.kind==='editor'?Editor:['read','news','history'].includes(panel?.kind)?Book:Panels
- return <><GlobalMusic/><World {...ctx}/>{panel?.kind==='qilou'?<div className="ql-veil" role="dialog" aria-modal="true" aria-label={titles.qilou}><Suspense fallback="灯火渐明…"><Page {...ctx}/></Suspense></div>:panel&&<div className={panel.kind==='dice'?'veil inn-veil':'veil'} onClick={e=>{if(e.target===e.currentTarget)reset()}}>
+ return <><World {...ctx}/>{panel?.kind==='qilou'?<div className="ql-veil" role="dialog" aria-modal="true" aria-label={titles.qilou}><Suspense fallback="灯火渐明…"><Page {...ctx}/></Suspense></div>:panel&&<div className={panel.kind==='dice'?'veil inn-veil':'veil'} onClick={e=>{if(e.target===e.currentTarget)reset()}}>
  <section className={'sheet paper '+panel.kind} role="dialog" aria-label={titles[panel.kind]}>
  {panel.kind!=='dice'&&<div className="sheet-head"><button aria-label="返回" onClick={back}><ChevronLeft/></button>{titles[panel.kind]}<button aria-label="关闭" onClick={()=>reset()}><X/></button></div>}
  <div className="content" ref={scroll}><Suspense fallback="正在展卷…"><Page key={panel.kind+panel.arg} {...ctx}/></Suspense></div>
  </section></div>}{message&&<div className="toast" role="status">{message}</div>}</>
 }
-createRoot(document.getElementById('root')).render(<App/>)
+createRoot(document.getElementById('root')).render(<><App/><GlobalMusic/></>)
 if(location.protocol!=='file:'&&import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn)
 
 import './paper.css'
