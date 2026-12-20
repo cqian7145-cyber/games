@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build && node cache.mjs",
-    "build:local": "vite build --mode playable && node cache.mjs",
+    "art:qilou": "node qilou-art.mjs",
+    "dev": "node qilou-art.mjs && vite --host 127.0.0.1",
+    "build": "node qilou-art.mjs && vite build && node cache.mjs",
+    "build:local": "node qilou-art.mjs && vite build --mode playable && node cache.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "start": "node server.mjs",
-    "build:offline": "node offline.mjs",
+    "build:offline": "node qilou-art.mjs && node offline.mjs",
     "test:browser": "node tests/browser.mjs && node tests/e2e.mjs && node tests/private.mjs && node tests/v2.mjs && node tests/six.mjs && node tests/album.mjs && node tests/dream.mjs && node tests/feast.mjs"
   },
   "dependencies": {

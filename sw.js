@@ -1,4 +1,4 @@
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.filter(x=>!x.startsWith('/paint-')||x.startsWith('/paint-seal-')||x.startsWith('/paint-inn-')))).then(()=>self.skipWaiting())))
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.filter(x=>!x.startsWith('/assets/qilou/')&&(!x.startsWith('/paint-')||x.startsWith('/paint-seal-')||x.startsWith('/paint-inn-'))))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([self.clients.claim(),caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('manmen-')&&k!==CACHE).map(k=>caches.delete(k))))])))
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url)

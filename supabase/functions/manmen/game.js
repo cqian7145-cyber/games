@@ -1,3 +1,4 @@
+import {visit} from './qilou.js'
 import {provisions,service,missions,transactions} from './economy.js'
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
 import { upgrade, built, odds, tableView, sharedAction, diceAction } from './companions.js'
@@ -12,11 +13,11 @@ export function fresh(){
 export function publicArchive(s){
  // This downloadable copy is not a database restore point.
  const {letters,tables,innSeen,cupTimes,lastCup,...archive}=s
- return {...archive,players:archive.players.map(({ledger,...p})=>p),redacted:true}
+ return {...archive,players:archive.players.map(({ledger,qilou,...p})=>p),redacted:true}
 }
 export function view(s,id){
  return {...s,letters:(s.letters||[]).filter(l=>l.from===id||l.to===id),tables:(s.tables||[]).map(t=>tableView(t,id)),versions:id===0?s.versions:[],requests:s.requests.filter(r=>r.to===id||r.from===id),articles:s.articles.filter(a=>a.status==='published'||id===0||a.author===id),
- players:s.players.map(p=>p.id===id?p:{...p,stars:[],reads:{},daily:{},ledger:[]})}
+ players:s.players.map(p=>p.id===id?p:{...p,stars:[],reads:{},daily:{},ledger:[],qilou:undefined})}
 }
 export function inTown(p,c){return !p.trip&&p.city===c}
 export const journeyTitle='踏遍九州'
@@ -65,12 +66,16 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
  const gain=(i,xp=10,money=0)=>{p.stats[i]=Math.min(100,p.stats[i]+1);p.xp+=xp;p.silver+=money;return stats[i]+' '+p.stats[i]+' · 修为 +'+xp+(money?' · 银两 +'+money:'')}
  const title=t=>{if(!p.titles.includes(t))p.titles.push(t)}
  let msg=arrived||''
- if(['order','signBill','clearDish','drink','poem','acceptJob','settleJob','quitBand','donate'].includes(q.type)){
+ if(['qilou','order','signBill','clearDish','drink','poem','acceptJob','settleJob','quitBand','donate'].includes(q.type)){
   check(q.sequence===p.sequence,'账目已更新，请刷新后重试')
   p.sequence++
  }
  switch(q.type){
  case 'sync':break
+ case 'qilou':
+   transactions(s,source,{type:'sync'},now)
+   msg=visit(p,q,now)
+   break
  case 'order':case 'signBill':case 'clearDish':case 'drink':case 'poem':
    msg=service(s,id,q,now,uid);break
  case 'acceptJob':case 'settleJob':case 'quitBand':
@@ -167,7 +172,7 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
    pub();a.comments.push({id:uid(),author:id,date,quote:String(q.quote||'').slice(0,120),body:str(q.body,500)});msg='批注已落笔';break}
  default:throw Error('未知指令')
  }
- transactions(s,source,q,now)
+ if(q.type!=='qilou')transactions(s,source,q,now)
  if(q.type!=='sync')s.rev++
  return {s,msg,id:q.id}
 }

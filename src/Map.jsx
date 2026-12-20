@@ -1,3 +1,4 @@
+import {art} from './qilou-tour.js'
 import {Geography,mapPoint} from './Atlas'
 import React,{useState,useRef} from 'react'
 import {Dices,Plus,Minus,LocateFixed,MapPinned,MapPin,Compass,ScrollText,Landmark,MountainSnow,BookOpenText,Swords,Mail,Settings,Coins,Flag,Hourglass} from 'lucide-react'
@@ -66,6 +67,7 @@ export default function World({s,me,p,go,reset,now,unread,run,panel}){
  </section>
  <aside className={'map-hud'+(cam.z>1.14?' exploring':'')}>
   <button className="calligraphy" onClick={()=>go('atlas')} aria-label="九州舆图"><img src="/ink2.png" alt="九州舆图"/><span className="date">{year}年 · {['孟春','仲春','季春','孟夏','仲夏','季夏','孟秋','仲秋','季秋','孟冬','仲冬','季冬'][(Number(t.slice(5,7))+10)%12]} · {hour}时</span><em className="seal">九州</em></button>
+  <button className="ql-map" aria-label="绮梦楼" onClick={()=>go('qilou')}><img src={art('decorations/lantern.png')} alt=""/><b>绮梦楼</b></button>
   <div className="map-buttons">
    <button className="dial" aria-label="城池一览" onClick={()=>go('atlas')}><MapPinned/></button>
    <div className="zoom"><button aria-label="放大" disabled={cam.z===4} onClick={()=>zoom(1.35)}><Plus/></button><button aria-label="缩小" disabled={cam.z===1} onClick={()=>zoom(.74)}><Minus/></button></div>

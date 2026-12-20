@@ -1,4 +1,10 @@
 *{box-sizing:border-box}
+.ql-veil{position:fixed;inset:0;z-index:9;color:#ffe3aa;background:#1a0a0a;display:grid;place-items:center}
+.map-hud .ql-map{position:absolute;bottom:22%;left:var(--pad);display:flex;align-items:center;color:#ffe2ae;font:17px var(--kai);letter-spacing:2px;filter:drop-shadow(0 3px 4px #40201088)}
+.ql-map b{background:linear-gradient(#852b20,#42110e);border:1px solid #dab16c;padding:7px 10px 7px 19px;box-shadow:inset 0 0 0 2px #3a100e,inset 0 0 0 3px #dbb87666;margin-left:-16px;border-radius:4px}
+.ql-map img{width:46px;height:54px;object-fit:contain;position:relative}
+@media(max-height:640px){.map-hud .ql-map{bottom:88px;left:8px;font-size:14px}.ql-map img{width:37px;height:40px}}
+@media(max-height:450px){.map-hud .ql-map{bottom:70px}}
 :root{--jade:#133f36;--red:#9b3525;--gold:#edce91;--ink:#2b362e;--line:#bca77e88;--bar:clamp(72px,9.6vh,96px);--foot:clamp(72px,9vh,88px);--pad:clamp(20px,3.2vw,76px);--serif:'Songti SC','STSong','SimSun','Noto Serif CJK SC',serif;--kai:'STKaiti','KaiTi','Kaiti SC',var(--serif);font-family:var(--serif);color:var(--ink);background:#102e29;-webkit-tap-highlight-color:transparent}
 body,html,#root{height:100%;overflow:hidden}
 button,select,input,textarea{font:inherit;color:inherit}
