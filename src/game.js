@@ -1,4 +1,4 @@
-import {visit} from './qilou.js'
+import {visit} from '../supabase/functions/manmen/qilou.js'
 import {provisions,service,missions,transactions} from './economy.js'
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
 import { upgrade, built, odds, tableView, sharedAction, diceAction } from './companions.js'
