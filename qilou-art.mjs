@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
-import {cast,wares} from './src/qilou.js'
+import {cast,wares} from './supabase/functions/manmen/qilou.js'
 
 const dest='public/assets/qilou/'
 const files=new Set()
