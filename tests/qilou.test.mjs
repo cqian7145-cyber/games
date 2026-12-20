@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fresh,dispatch,view,publicArchive} from '../src/game.js'
-import {cast,quote,item,wares} from '../src/qilou.js'
+import {cast,quote,item,wares} from '../supabase/functions/manmen/qilou.js'
 
 const time=Date.parse('2026-12-20T15:59:57Z')
 function request(s,npc,action,items=[],answer){
