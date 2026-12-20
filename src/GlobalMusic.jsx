@@ -22,8 +22,8 @@ export default function GlobalMusic(){
    started.current=true
    el.play().then(()=>setPlaying(true)).catch(()=>{started.current=false;setPlaying(false)})
   }
-  document.addEventListener('pointerdown',start,{once:true})
-  document.addEventListener('keydown',start,{once:true})
+  document.addEventListener('pointerdown',start)
+  document.addEventListener('keydown',start)
   return ()=>{
    document.removeEventListener('pointerdown',start)
    document.removeEventListener('keydown',start)
