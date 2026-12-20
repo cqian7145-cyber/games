@@ -17,7 +17,8 @@ export default function GlobalMusic(){
   if(!el)return
   el.volume=volume
   el.muted=muted
-  const start=()=>{
+  const start=(event)=>{
+   if(event?.target?.closest?.('.global-music'))return
    if(!enabled||started.current)return
    started.current=true
    el.play().then(()=>setPlaying(true)).catch(()=>{started.current=false;setPlaying(false)})
