@@ -1,5 +1,5 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
-import {cast,wares,item,bondOf,storyGates,services,quote} from './qilou.js'
+import {cast,wares,item,bondOf,storyGates,services,quote} from '../supabase/functions/manmen/qilou.js'
 import {scripts,greeting,wishes,hearsay} from './qilou-stories.js'
 import {rooms,details,art,bg} from './qilou-tour.js'
 import {Music,useCue} from './QilouMusic.js'
