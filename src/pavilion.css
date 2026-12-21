@@ -2,7 +2,8 @@
 .yx{--silk:#f5d49d;--wood:#261017;--rim:#c19158;--wine:#721c2b;--paper:#fff1d8;--deck:clamp(98px,15vh,134px);position:absolute;inset:0;isolation:isolate;overflow:hidden;background:var(--wood);color:var(--paper)}
 .yx-mural,.yx-weather,.yx:before,.yx:after{position:absolute;inset:0;pointer-events:none}
 .yx-mural{z-index:-4;animation:yx-in .45s ease-out}
-.yx-bg{width:100%;height:100%;object-fit:cover;object-position:center}
+.yx-bg{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center}
+.yx-bg-fill{display:none}
 .yx-pool:not(.featured) .yx-bg{object-fit:fill}
 .yx:before{content:"";z-index:-3;background:linear-gradient(180deg,#190912a8,transparent 20%,transparent 60%,#1b0b1399 82%,#190c14 100%),linear-gradient(90deg,#1b081787,transparent 25%,transparent 85%,#16081144)}
 .yx.featured:after{content:"";z-index:-2;background:linear-gradient(90deg,#170a1540,#170a151a 45%,#14061080)}
@@ -97,7 +98,8 @@
  .yx.wedding .yx-rooms button{min-height:58px}
  .yx.wedding .yx-rooms span{text-align:center;padding:5px 0}
  .yx-pool:not(.featured) .yx-mural{top:calc(102px + var(--t));bottom:calc(var(--deck) + var(--s) + 78px);overflow:hidden}
- .yx-pool:not(.featured) .yx-bg{object-fit:cover;object-position:50% center}
+ .yx-pool:not(.featured) .yx-bg-fill{display:block;position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(14px) brightness(.42);transform:scale(1.04)}
+ .yx-pool:not(.featured) .yx-bg{object-fit:contain;object-position:center;background:transparent}
  .yx-pool:not(.featured) .yx-pin{display:none}
  .yx-foot{padding-inline:3%;flex-direction:column;gap:8px;justify-content:center}
  .yx-cast,.yx-tools{width:100%;flex:none}
