@@ -1,0 +1,85 @@
+import {localBrowser,restrictPage} from './local-browser.mjs'
+import {fresh} from '../src/game.js'
+import {cast} from '../supabase/functions/manmen/qilou.js'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const browser=await localBrowser()
+const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true})
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.on('response',r=>{if(r.status()===404&&r.url().includes('.webp'))errors.push(r.url())})
+page.on('dialog',d=>d.accept())
+await restrictPage(page)
+page.setDefaultTimeout(15000)
+const click=name=>page.getByRole('button',{name,exact:true}).last().click()
+const shot=async name=>{
+ await page.waitForTimeout(550)
+ const issues=await page.locator('.yx-foot,.yx-tools,.yx-cast,.yx-rooms,.yx-aside,.yx-conversation,.qh,.qh-feed,.river-social').evaluateAll(nodes=>nodes.filter(n=>n.clientWidth+2<n.scrollWidth).map(n=>n.className))
+ if(issues.length)errors.push(name+' '+issues.join(','))
+ await page.screenshot({path:'qa/yx-shot-'+name+'.png'})
+}
+const phone=async(width=390,height=844)=>page.setViewportSize({width,height})
+const gateway=process.env.URL||'http://127.0.0.1:5364/'
+fs.mkdirSync('qa',{recursive:true})
+try{
+ await page.goto(gateway,{waitUntil:'networkidle'})
+ await click('设置')
+ const demo=fresh()
+ demo.players[0].qilou={friends:{5:{chapter:3,favor:33,visits:4}},table:[]}
+ await page.locator('input[accept=".json"]').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(demo))})
+ await page.locator('.veil').waitFor({state:'hidden'})
+ await shot('map')
+ await click('绮梦楼');await click('浴香阁')
+ await page.locator('.yx-pool').waitFor()
+ await shot('pool')
+ await phone();await shot('pool390')
+ await click('群聊')
+ await page.getByLabel('加入闲谈').fill('今晚我来煮茶')
+ await click('发言')
+ await page.locator('.yx-thread').getByText(/原来你选/).waitFor()
+ await shot('circle')
+ await click('收起')
+ for(const c of cast){
+  await click(c.name)
+  await click('更衣');await click('肚兜寝衣')
+  await page.locator('.yx-figure>img').evaluate(async el=>{await el.decode();if(!el.naturalWidth)throw Error('衣饰缺失')})
+ }
+ await shot('wan')
+ await click('共浴');await shot('spring')
+ await click('互动');await click('拭发');await shot('dry')
+ await click('私聊')
+ await page.getByLabel('对她说').fill('鳗门六侠都有谁')
+ await click('发送')
+ await page.locator('.nt-messages').getByText(/浩然酒中仙/).waitFor()
+ await click('返回')
+ await click('赠礼');await page.locator('.ql-food button').first().click();await click('确认支付')
+ await page.locator('.ql-bill').waitFor({state:'hidden'})
+ await click('出浴');await click('梳妆阁')
+ await phone(320,610);await shot('mirror')
+ await click('互动');await shot('acts');await click('梳妆')
+ await click('月下庭院');await click('正门');await click('群芳浴池')
+ await click('更衣');await click('赏衣画册');await click('肚兜寝衣');await shot('album');await click('收起')
+ await click('返回');await shot('hall')
+ await click('慕容晚');await click('花烛帖')
+ await click('点燃龙凤花烛')
+ await page.locator('.yx-aside .yx-choices button').first().click()
+ await page.getByText('相送出阁').waitFor()
+ await shot('wedding320');await phone(1366,768);await shot('wedding')
+ for(const label of ['迎宾长廊','私人香汤','更衣梳妆','花烛夜'])await click(label)
+ await click('密谈');await page.locator('.nt-messages').waitFor();await click('返回')
+ await click('相送出阁')
+ await page.locator('.ql-hall').waitFor()
+ await click('‹ 返回');await click('‹ 江湖')
+ await phone();await shot('map390')
+ await click('酒馆');await click('青禾私聊')
+ await page.getByLabel('对青禾说').fill('王一博是谁？');await click('发送')
+ await page.locator('.qh-feed').getByText(/乒坛王师/).waitFor()
+ await shot('qinghe')
+ await phone(320,610);await shot('qh320')
+ assert.deepEqual(errors,[])
+ console.log('PASS 浴香阁、六人换装、群聊私聊、赠礼、花烛夜与青禾')
+}catch(e){
+ console.error(e.message,errors,await page.locator('body').innerText({timeout:1500}).then(x=>x.slice(-500)).catch(()=>page.url()))
+ await page.screenshot({path:'qa/yx-fail.png'}).catch(()=>{})
+ throw e
+}finally{await browser.close()}

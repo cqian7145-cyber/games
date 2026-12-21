@@ -2,8 +2,10 @@ import {createElement as h,useEffect,useRef,useState} from 'react'
 import {Phone,Mic,MicOff,PhoneOff,Hand,ChevronLeft,Send,Feather} from 'lucide-react'
 import {cast,quote,bondOf} from '../supabase/functions/manmen/qilou.js'
 import {salons,finale} from '../supabase/functions/manmen/qinhuai.js'
+import {roster} from '../supabase/functions/manmen/pavilion.js'
 import {styles,names,portraits,emotions} from '../supabase/functions/manmen/voices.js'
 import {heroes,day} from './lore.js'
+import {nightArt} from './wardrobe.js'
 import {Plate,panelArt} from './Plate.jsx'
 import {nightRequest} from './data.js'
 import {call} from './night-call.js'
@@ -12,11 +14,11 @@ import './night.css'
 const row=(className,...kids)=>h('div',{className},...kids.flat())
 const button=(label,onClick,props={})=>h('button',{type:'button',onClick,...props},label)
 const icon=I=>h(I,{size:18,'aria-hidden':true})
-const face=(i,n=0,cls='')=>h(Plate,{className:cls,priority:true,src:panelArt('night-'+i+'-'+n),alt:cast[i].name,sizes:'(max-width:680px) 38vw, 320px'})
+const face=(i,n=0,cls='')=>h(Plate,{className:cls,priority:true,src:nightArt(i,n),alt:cast[i].name,sizes:'(max-width:680px) 38vw, 320px'})
 const small=t=>h('small',null,t)
 const tabs=['私语','飞鸿','红笺','心事','称呼']
 const label=['轻声','欢喜','含羞','打趣','惊讶','嗔怪','沉思','心疼']
-const cover=(i)=>h(Plate,{className:'nt-cover',priority:true,preview:true,src:panelArt('night-'+i+'-portrait'),alt:cast[i].name,sizes:'(max-width:680px) 150px, 390px'})
+const cover=(i)=>h(Plate,{className:'nt-cover',priority:true,preview:true,src:nightArt(i,'portrait'),alt:cast[i].name,sizes:'(max-width:680px) 150px, 390px'})
 const select=(v,change,list,description)=>h('select',{'aria-label':description,value:v,onChange:e=>change(+e.target.value)},
  list.map(x=>h('option',{key:x.id,value:x.id},x.name)))
 const group=(list,value,change,disabled)=>row('nt-pick',list.map(x=>button(x,()=>change(x),{key:x,'aria-pressed':x===value,disabled})))
@@ -55,7 +57,7 @@ export function Life({s,p,run,now,open,concert,close}){
   })))
 }
 
-export function Night({s,p,run,npc:i,close,offer,mail=false}){
+export function Night({s,p,run,npc:i,close,offer,mail=false,setting={}}){
  const [data,set]=useState(null),[error,fail]=useState(''),[busy,lock]=useState(false)
  const [tab,choose]=useState(mail?'飞鸿':'私语'),[draft,type]=useState(''),[relay,write]=useState('')
  const [to,who]=useState((i+1)%6),[friend,pick]=useState((p.id+1)%6)
@@ -63,7 +65,7 @@ export function Night({s,p,run,npc:i,close,offer,mail=false}){
  const [speaking,level]=useState(false),[note,notice]=useState('')
  const active=useRef(true),waiting=useRef(false),line=useRef(null),feed=useRef(null),wave=useRef(null),power=useRef(false)
  const c=cast[i],r=data?.room,letter=tab==='飞鸿'
- const ask=payload=>nightRequest(s,p.id,{npc:i,...payload})
+ const ask=payload=>nightRequest(s,p.id,{npc:i,...setting,...payload})
  async function submit(payload){
   if(waiting.current)return false
   waiting.current=true;lock(true);fail('');notice('')
@@ -157,6 +159,7 @@ export function Night({s,p,run,npc:i,close,offer,mail=false}){
   return row('nt-scroll nt-settings',
    h('h3',null,'她眼中的你'),h('p',null,r.impression||'初见，尚有许多话未说。'),
    Object.entries(r.facts).map(([k,v])=>h('p',{key:k},small(k),'　',v)),
+   h('h3',null,'鳗门六侠'),...roster.map(hx=>h('p',{key:hx.name},hx.name+' · '+hx.alias+' · '+hx.home,small(hx.role+'　'+hx.skills[0]))),
    h('h3',null,'同忆'),r.memories.map((m,n)=>h('p',{key:n},m)),
    (bond.moments||[]).slice(0,6).map((x,n)=>h('p',{key:'e'+n},small(day(x.at)),'　',x.memory)),
    end&&h('p',null,'「'+end.title+'」'+end.text),
@@ -177,7 +180,7 @@ export function Night({s,p,run,npc:i,close,offer,mail=false}){
    row('nt-top',button([icon(ChevronLeft),phase?'挂断':'返回'],()=>phase?line.current?.stop():close()),
     h('strong',null,c.name),!phase&&button([icon(Phone),'夜谈'],()=>choose('语音'),{disabled:busy||!r||!!summary})),
    row('nt-status',face(i,pose,'nt-state'),row('',h('b',null,phase||(busy?'思量中':label[mood])),
-    small(data?(data.live?'Gemini · ':'本机台词 · ')+data.weather.period+' · '+data.weather.weather:'临江台'))),
+    small(data?(data.live?'联机 · ':'本机台词 · ')+data.weather.period+' · '+data.weather.weather:'临江台'))),
    !phase&&group(tabs,tab,choose,busy),
    error&&h('p',{role:'alert'},error),note&&h('p',{role:'status'},note),
    summary&&row('nt-summary',small('只将本次转录整理为摘要？'),button('不留',()=>hold(''),{disabled:busy}),

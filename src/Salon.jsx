@@ -3,12 +3,13 @@ import {cast,drinks,suites,tracks,quote} from '../supabase/functions/manmen/qilo
 import {themes} from '../supabase/functions/manmen/assembly.js'
 import {heroes,day} from './lore'
 import {Plate,panelArt} from './Plate'
+import {nightArt,prints} from './wardrobe.js'
 import {art} from './qilou-tour.js'
 import './salon.css'
 
 const moods=['浅笑','嫣然一笑','含羞低眉','眨眼','惊讶','嗔怪','沉思','正色']
 const expressions={talk:1,choice:3,call:1,wine:3,gift:2,news:7,story:6,jest:5,secret:4,garden:2,reserve:1,invite:2}
-const portrait=(npc,i)=>panelArt('face-'+npc+'-'+i)
+const portrait=(npc,i)=>npc===5?nightArt(npc,i):panelArt('face-'+npc+'-'+i)
 export function Mood({npc,action,open}){
  const i=expressions[action]??0
  return <button onClick={open} className="salon-mood" aria-label={cast[npc].name+' · '+moods[i]+' · 看画册'}>
@@ -26,13 +27,13 @@ export function Rendezvous({npc}){
 }
 export function Gallery({npc}){
  const [n,set]=useState(0)
- const pics=[['临水回眸','seat-'+npc],['凭栏背影','back-'+npc],['赤足 · 花岸','toe-'+npc+'-0'],['赤足 · 汀石','toe-'+npc+'-1'],['足底 · 拾级','sole-'+npc+'-0'],['足底 · 小憩','sole-'+npc+'-1'],
-  ...moods.map((t,j)=>[t,'face-'+npc+'-'+j]),
-  ...['夜谈近像','正面','侧影','背面','衣饰','设定全卷'].map((t,j)=>[t,'night-'+npc+'-'+['portrait','front','side','back','detail','sheet'][j]]),
-  ...['倾听','开怀','羞怯','调笑','讶异','嗔怪','思量','含泪','行礼','敬酒','斟茶','侧耳','轻语','放歌','回眸','献艺'].map((t,j)=>['夜 · '+t,'night-'+npc+'-'+j])]
+ const pics=[...prints(npc),['临水回眸','seat-'+npc],['凭栏背影','back-'+npc],['赤足 · 花岸','toe-'+npc+'-0'],['赤足 · 汀石','toe-'+npc+'-1'],['足底 · 拾级','sole-'+npc+'-0'],['足底 · 小憩','sole-'+npc+'-1'],
+  ...moods.map((t,j)=>[t,portrait(npc,j)]),
+  ...(npc===5?['夜谈近像']:['夜谈近像','正面','侧影','背面','衣饰','设定全卷']).map((t,j)=>[t,nightArt(npc,['portrait','front','side','back','detail','sheet'][j])]),
+  ...['倾听','开怀','羞怯','调笑','讶异','嗔怪','思量','含泪','行礼','敬酒','斟茶','侧耳','轻语','放歌','回眸','献艺'].map((t,j)=>['夜 · '+t,nightArt(npc,j)])]
  const [title,key]=pics[n]
  return <div className="salon-gallery">
-  <Plate priority key={key} sizes="(max-width:600px) 90vw, 460px" alt={cast[npc].name+' · '+title} src={panelArt(key)}/>
+  <Plate priority key={key} sizes="(max-width:600px) 90vw, 460px" alt={cast[npc].name+' · '+title} src={key.startsWith('/')?key:panelArt(key)}/>
   <div className="ql-actions">
    <button onClick={()=>set((n+pics.length-1)%pics.length)}>上一幅</button>
    <span>{title}　{n+1}/{pics.length}</span>

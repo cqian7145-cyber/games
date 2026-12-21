@@ -1,3 +1,5 @@
+import {Qinghe} from './Qinghe'
+import {wardrobe} from './wardrobe.js'
 import {Plate} from './Plate'
 import React,{useState,useEffect,useRef} from 'react'
 import {ChevronLeft,Volume2,VolumeX,X,ScrollText,Feather,Users,Coins,ChevronRight} from 'lucide-react'
@@ -8,7 +10,7 @@ const image=(tile)=>{
  const path='/paint-'+tile+'.webp'
  return window.MM?.[path]||path
 }
-const face=i=>image('feast-face'+i)
+const face=i=>i===6?wardrobe('qinghe'):image('feast-face'+i)
 const item=i=>image(i<8?'feast-jar'+i:'feast-dish'+(i-8))
 const ware=i=>image('feast-jar'+i)
 const titles=['美酒','黔菜','川菜','江南']
@@ -195,7 +197,7 @@ export default function Feast({s,p,me,now,run,go,seen,reset,Scenery,muted,mute,p
     <div className="river-verse">{ritual?styles[ritual.style]+' · '+wines[ritual.wine][0]:verses[me]}</div>
    </div>
    <div className="river-dock">
-    <button className="host-line" onClick={()=>say(quote?'':npc===6?'且将新火试新茶，诗酒趁年华。客官也来题一笺？':'听说那位白发少侠，每回都替九月留一盏。')}><b>{npc===6?'青禾':'桃夭'}</b><span>{line}</span></button>
+    <button className="host-line" onClick={()=>npc===6?open('qinghe'):say(quote?'':npc===6?'且将新火试新茶，诗酒趁年华。客官也来题一笺？':'听说那位白发少侠，每回都替九月留一盏。')}><b>{npc===6?'青禾':'桃夭'}</b><span>{line}</span></button>
     {ritual?<div className="ritual-controls"><span>{wines[wine][2]}</span><small>{wines[wine][3]}</small><button className="inn-btn" onClick={finish}>跳过动画</button></div>:<>
      <button className="table-ticket" onClick={()=>open(invite?'cup':'table',invite?.id)}><ScrollText/>{invite?'应邀共饮':f.pending?'待签酒单 · '+f.pending.agreed.length+' / 6':'桌上酒菜 · '+orders.length+' 单'}<span>共 {orders.reduce((sum,o)=>sum+price(o.items),0)} 两</span><ChevronRight/></button>
      <div className="river-buttons">
@@ -205,6 +207,7 @@ export default function Feast({s,p,me,now,run,go,seen,reset,Scenery,muted,mute,p
       <button className="inn-btn" onClick={play}>骰戏</button>
      </div>
      <div className="river-social">
+      <button onClick={()=>open('qinghe')}>青禾私聊</button>
       <button onClick={()=>open('poem')}><Feather/>赋诗</button>
       <button onClick={()=>open('invite')}><Users/>邀友</button>
       <button onClick={()=>go('work','escort')}><Coins/>江湖营生</button>
@@ -214,7 +217,8 @@ export default function Feast({s,p,me,now,run,go,seen,reset,Scenery,muted,mute,p
   {cheer&&<div className="inn-cheers" key={cheer.at}><Plate src={face(cheer.id)} alt=""/><div>{friend(cheer.id)} · {styles[cheer.style]} {friend(cheer.to)}<br/>{wines[cheer.wine][2]}</div></div>}
   {page&&<div className="feast-veil" onClick={e=>{if(e.target===e.currentTarget)open('')}}>
    <section className="feast-panel" role="dialog" aria-label="临江雅座">
-    <header><h2>{{menu:'酒菜谱',cup:'斟酒 · 举杯',poem:'醉仙楼诗壁',invite:'飞鸽邀友',table:'桌上酒菜'}[page]}</h2><button aria-label="收起" className="inn-icon" onClick={()=>open('')}><X/></button></header>
+    <header><h2>{{qinghe:'临窗私语',menu:'酒菜谱',cup:'斟酒 · 举杯',poem:'醉仙楼诗壁',invite:'飞鸽邀友',table:'桌上酒菜'}[page]}</h2><button aria-label="收起" className="inn-icon" onClick={()=>open('')}><X/></button></header>
+    {page==='qinghe'&&<Qinghe key={p.id} {...{s,p}}/>}
     {page==='menu'&&<Menu {...{...common,items,set,tab,change,bill,pay,submit:()=>send({type:'order',bill,items})}}/>}
     {page==='table'&&<Docket {...common}/>}
     {page==='cup'&&<ToastChoice {...{...common,selected,choose}}/>}

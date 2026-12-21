@@ -1,7 +1,9 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
 import {cast,wares,item,bondOf,storyGates,services,quote} from '../supabase/functions/manmen/qilou.js'
 import {scripts,greeting,wishes,hearsay} from './qilou-stories.js'
-import {rooms,details,art,bg} from './qilou-tour.js'
+import Pavilion from './Pavilion.jsx'
+import {wardrobe,nightArt} from './wardrobe.js'
+import {rooms,art,bg} from './qilou-tour.js'
 import {Music,useCue} from './QilouMusic.js'
 import {modeName} from './data.js'
 import {day} from './lore.js'
@@ -17,7 +19,7 @@ const row=(className,...children)=>h('div',{className},...children.flat())
 const img=(src,className='',alt='')=>h(Plate,{src,className,alt,draggable:false,sizes:className==='ql-standing'?'(max-width:700px) 66vw, 330px':className==='ql-icon'||className==='ql-face'?'78px':'190px'})
 const prop=name=>img(art('decorations/'+name+'.png'),'ql-icon')
 const figure=(i,state)=>art('characters/'+cast[i].key+'/'+state+'.webp')
-const face=i=>img(art('ui/portraits/'+cast[i].key+'.webp'),'ql-face')
+const face=i=>img(i===5?nightArt(5,0):art('ui/portraits/'+cast[i].key+'.webp'),'ql-face')
 const btn=(text,onClick,className='',attrs={})=>h('button',{type:'button',onClick,className,...attrs},text)
 const note=text=>h('small',null,text)
 const nameOf=scene=>rooms[scene][0]
@@ -25,7 +27,6 @@ const money=n=>n.toLocaleString('zh-CN')+' 两'
 const roomCast={music:0,peony:1,'performance-stage':2,'private-room':3,garden:4,terrace:5,backstage:2,dressing:1,'second-floor':5}
 const actionProps={call:'lantern',wine:'ewer',qin:'guqin',dance:'fan'}
 const sceneProps={music:'guqin',backstage:'pipa',dressing:'mirror','private-room':'incense',peony:'screen',garden:'peony','performance-stage':'fan',terrace:'ewer',entrance:'candles'}
-const chamber=name=>art('bridal-chamber/'+name+'.webp')
 
 function Atmosphere({scene,night}){
  const petals=['garden','terrace','exterior','performance-stage','main-hall'].includes(scene)||night===3
@@ -64,6 +65,12 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
  const [modal,pop]=useState(fromMail?'correspondents':''),[cart,put]=useState([]),[tag,choose]=useState('菜')
  const [order,ask]=useState(null),[busy,setBusy]=useState(false),lock=useRef(false)
  const [record,reply]=useState(null),[sound,music]=useState(false),[detail,zoom]=useState('')
+ const [zone,travel]=useState('pool'),[poseNow,act]=useState('idle'),[wardrobes,dressUp]=useState({})
+ const dress=wardrobes[npc]||0
+ const inside=page==='bath'||page==='night'
+ function enterWing(bridal=false){
+  show(bridal?'night':'bath');pop('');reply(null);zoom('');travel(bridal?'bed':'pool');act('idle')
+ }
  const cue=useCue()
  const [watch,attend]=useState(null)
  const live=s.showtime&&now>=s.showtime.at-2000&&now<s.showtime.at+60000?s.showtime:null
@@ -97,7 +104,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
   select(i);show('meet');pop('');reply(null);zoom('')
  }
  function enterNight(){
-  if(f.night){show('night');pop('');zoom('');reply(null)}
+  if(f.night)enterWing(true)
   else if(unlock)request('invite')
   else pop('story')
  }
@@ -110,6 +117,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
   else if(modal==='mail')pop('correspondents')
   else if(modal)pop('')
   else if(detail)zoom('')
+  else if(page==='bath')move('main-hall')
   else if(page==='night')meet(npc)
   else if(page==='meet'&&record)reply(null)
   else if(page==='meet')move(scene)
@@ -145,7 +153,9 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
    }
    const updated=r.s.players[p.id],b=bondOf(updated,npc)
    pop('');put([]);zoom('')
-   if(['invite','light','vow'].includes(action)){show('night');reply(null);return}
+   if(action==='invite'){enterWing(true);return}
+   if(action==='light'||action==='vow'){travel('bed');act(action==='light'?'greet':'smile');return}
+   if(inside&&action==='gift'){notify(woman.name+'收下了'+item(items[0]).name+' · 好感 '+b.favor);act('smile');return}
    if(action==='leave'){move('main-hall');return}
    const say=(text,pose='smile',room='',title='')=>reply({text,pose,room,title,action,by,song:items[0]||0})
    if(action==='talk')say((b.visits===1?'':greeting(updated,npc,b)+' ')+a.question,'smile')
@@ -173,7 +183,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
   }finally{lock.current=false;setBusy(false)}
  }
  function background(){
-  if(page==='night')return chamber(detail||['unlit','unlit','welcome','banquet'][night])
+  if(page==='tour'&&scene==='entrance')return wardrobe('porch')
   if(page==='meet'){
    if(record?.room)return bg(record.room)
    if(seated)return panelArt('suite-'+booking.room)
@@ -194,12 +204,12 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
    h('div',{className:'ql-sign'},'绮梦楼'),
    h(Plate,{className:'salon-welcome',src:figure(1,'bow'),sizes:'(max-width: 700px) 36vw, 280px',alt:'柳如烟迎宾'}),
    row('ql-start',h('h1',null,'秦淮风月'),h('p',null,'金陵第一楼 · 一水灯火，六曲待知音。'),
-    row('ql-actions',action('登楼赴宴',()=>move('welcome'),true),action('直入大厅',()=>move('main-hall')))))
+    row('ql-actions',action('登楼赴宴',()=>move('welcome'),true),action('直入大厅',()=>move('main-hall')),action('浴香阁',()=>enterWing()))))
   if(hall)return row('ql-hall',roster(true),
    row('salon-river',action('帘后闲谈',()=>pop('life')),action('花魁诗会',()=>pop('poetry')),action('庭院夜话',()=>move('garden')),live&&action('同赏 · 入场',()=>join(live),true)),
    row('ql-dock',
    action('听曲点乐',()=>pop('programme')),action('二楼雅间',()=>pop('booking')),
-   action('花烛阁',()=>move('entrance')),action('游楼',()=>pop('places'))))
+   action('浴香阁',()=>enterWing(),true),action('花烛阁',()=>move('entrance')),action('游楼',()=>pop('places'))))
   const [name,line,...next]=rooms[scene],icon=sceneProps[scene]
   const invitees=cast.filter((_,i)=>bondOf(p,i).chapter===3)
   return row('ql-tour',
@@ -236,7 +246,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
       record.action==='call'&&action('摆一桌酒菜',()=>openMenu('菜'),true),
       action('继续',()=>reply(null))):
      row('ql-options',
-      action('促膝夜谈',()=>pop('chat'),true),
+      action('促膝夜谈',()=>pop('chat'),true),action('浴香阁',()=>enterWing()),
       action(row('ql-service','闲谈',note(f.talkDay===day(now)?'今日已叙':'免费')),()=>request('talk')),
       ...services(npc).slice(0,5).map(x=>x.key==='call'&&host? action('散席',()=>request('leave')):
        btn(row('ql-service',prop(actionProps[x.key]||woman.favorite),x.key==='solo'?woman.art+'独演':x.name,note(money(x.price))),()=>request(x.key),x.key==='call'?'ql-red':'',{key:x.key,disabled:busy})),
@@ -250,18 +260,13 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
       !host&&meals.length>0&&action('撤席',()=>request('leave')))),
     !record&&roster(false)))
  }
- function nightView(){
-  const line=detail?details[detail][1]:night===1?'月光照进空阁。案上压着她的花笺，“你若来了，请为我点一对花烛。”':
+ function wing(){
+  const line=night===1?'“你若来了，请为我点一对花烛。” 案上压着她的花笺，墨迹未干。':
    night===2?'她推门进来，与你并肩坐下。今夜只许一个心愿，你愿留下哪一句？':
-    '“'+wishes[f.wish]+'。”'+a.end+' '+(finale(p,npc)?.text||'')
-  return row('ql-night',
-   night===1&&btn('点灯',()=>request('light'),'ql-hot', {disabled:busy}),
-   night===3&&row('ql-detail-links',...Object.entries(details).map(([k,[label]])=>btn(label,()=>zoom(k),detail===k?'is-on':'',{key:k}))),
-   row('ql-caption',night>=2&&face(npc),h('h2',null,detail?details[detail][0]:'花烛阁 · 一夜良辰'),
-    h('p',null,line),row('ql-actions',detail?action('回到夜宴',()=>zoom('')):
-     night===1?action('点燃龙凤花烛',()=>request('light'),true):
-     night===2?wishes.map((t,j)=>btn(t,()=>request('vow',[],j),'',{key:t,disabled:busy})):
-     action('相送出阁',()=>request('leave'),true),action('再叙片刻',()=>meet(npc)))))
+   '“'+wishes[f.wish]+'。”'+a.end+' '+(finale(p,npc)?.text||'')
+  return h(Pavilion,{key:page,s,p,npc,select,now,run,close:cancel,chat:()=>pop('chat'),
+   gifts:()=>openMenu('礼'),album:()=>pop('gallery'),scene:zone,travel,pose:poseNow,act,dress,
+   change:()=>dressUp(old=>({...old,[npc]:1-dress})),night,line,wishes,request,busy,modal:!!modal||!!order})
  }
  function menu(){
   const gift=tag==='礼'
@@ -283,7 +288,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
  function overlay(){
   if(modal==='life')return h(Life,{s,p,run,now,close:cancel,open:i=>{meet(i);pop('chat')},
    concert:i=>{meet(i);ask({type:'qilou',npc:i,action:'concert',items:[],total:quote(i,'concert').price,sequence:p.sequence})}})
-  if(modal==='chat'||modal==='mail')return h(Night,{key:p.id+'-'+npc,npc,s,p,run,mail:modal==='mail',close:cancel,
+  if(modal==='chat'||modal==='mail')return h(Night,{key:p.id+'-'+npc,npc,s,p,run,setting:inside?{scene:zone,dress,pose:poseNow}:{},mail:modal==='mail',close:cancel,
    offer:({action,items})=>{pop('');if(action==='tour')move('welcome');else request(action,items)}})
   const title={correspondents:'飞鸿传书 · 绮梦楼',poetry:'花魁诗会',booking:'二楼雅间',programme:'听曲点乐',gallery:woman.name+' · 秦淮画册',performer:cast[focus].name+' · 秦淮画册',places:'绮梦楼舆图',story:playerName+' · 往事',guests:'六姝花名册',menu:tag==='礼'?'赠礼予'+playerName:'川味酒席',ledger:'绮梦楼账簿'}[modal]
   let body
@@ -293,7 +298,7 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
   if(modal==='programme'||modal==='booking')body=row('salon-order',
    row('salon-strip',...cast.map((c,i)=>btn(c.name,()=>{select(i);reply(null)},'',{key:i,'aria-pressed':i===npc}))),
    h(Programme,{key:npc,npc,request,busy,booking:modal==='booking'}))
-  if(modal==='places')body=row('ql-places',...Object.keys(rooms).map(k=>btn(row('',img(bg(k)),nameOf(k)),()=>move(k),k===scene?'is-on':'',{key:k})))
+  if(modal==='places')body=row('ql-places',btn(row('',img(wardrobe('pool')),'浴香阁'),()=>enterWing()),...Object.keys(rooms).map(k=>btn(row('',img(bg(k)),nameOf(k)),()=>move(k),k===scene?'is-on':'',{key:k})))
   if(modal==='guests')body=row('ql-list',...cast.map((c,i)=>btn(row('ql-item',face(i),h('b',null,c.name),note(c.title+' · '+c.art),h('span',null,bondOf(p,i).chapter===3?'有帖':'相识')),()=>meet(i),'',{key:c.key})))
   if(modal==='story')body=row('ql-list',note('好感 '+f.favor+' / 100　每日初次闲谈 +2'),
    ...a.story.map(([title],j)=>btn(row('ql-cost',title,note(j<f.chapter?'重温':storyGates[j]+' 好感')),()=>j<f.chapter?recite(j):request('story'),j===f.chapter?'ql-red':'',{key:title,disabled:busy||j>f.chapter||f.favor<storyGates[j]})),
@@ -307,10 +312,12 @@ export default function Qilou({s,p,run,notify,back,now,panel}){
   return row('ql-shade',h('section',{className:'ql-sheet',role:'dialog','aria-label':title},
    row('ql-name',modal==='guests'&&img(art('ui/plaque.webp'),'ql-plaque'),h('strong',null,title),btn('收起',cancel)),body))
  }
+ if(inside)return h('div',{className:'ql '+page,'aria-busy':busy},wing(),modal&&overlay(),
+  order&&h(Bill,{order,npc,p,busy,confirm:publicGift=>settle({...order,publicGift}),close:()=>ask(null)}))
  return h('div',{className:'ql '+page+' scene-'+scene+(night?' lit-'+night:''),'aria-busy':busy},
   h(Plate,{className:'ql-bg',src:background(),alt:'',priority:true,preview:true,sizes:'cover'}),
   h(Atmosphere,{scene:page==='night'?'night':scene,night}),
-  page==='tour'?tour():page==='meet'?talk():nightView(),
+  page==='tour'?tour():talk(),
   row('ql-bar',btn(first?'‹ 江湖':'‹ 返回',cancel),
    btn(page==='night'?'一夜良辰':page==='meet'?'花名册':first?'绮梦楼':nameOf(scene),()=>pop(page==='meet'?'guests':'places'),'ql-place'),
    btn(row('ql-wallet',prop('silver'),money(p.silver)),()=>pop('ledger')),

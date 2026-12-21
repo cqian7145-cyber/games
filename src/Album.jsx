@@ -37,7 +37,13 @@ const scenes=[
  ['黄崖秋望','一线长城穿峻岭，秋风吹尽塞边云。'],
  ['双塔映汾','双塔凌空分暮色，汾河照影入千家。'],
  ['漓江竹筏','一篙点破青峰影，人在烟波画里行。'],
- ['滇池花信','海鸥捎来春消息，满城花事过牌坊。']
+ ['滇池花信','海鸥捎来春消息，满城花事过牌坊。'],
+ ['漠河寒夜','万里冰河封客棹，一窗灯火近星辰。'],
+ ['崖州潮生','椰影斜分三尺浪，白帆载日过天涯。'],
+ ['东山花吹雪','一夜春风吹作雪，隔川灯火过樱桥。'],
+ ['雪域金顶','日照红宫千嶂白，风翻经幡一城春。'],
+ ['天池照影','雪岭倒悬千顷碧，云边白帐起炊烟。'],
+ ['楼兰驼铃','沙海迢迢埋古道，铃声犹认旧城门。']
 ]
 function painting(id){
  const url='/paint-seal-'+id+'.webp'
@@ -74,7 +80,7 @@ export function Album({s,p,go}){
   <div className="album-progress">
    <div className="between"><b>九州山河录</b><span><strong>{count}</strong> / {cities.length} 城</span></div>
    <progress max={cities.length} value={count} aria-label="山河图鉴收集进度"/>
-   <small className={complete?'stamp':''}>{complete?'三十二印俱全，已获称号「'+journeyTitle+'」':'再访 '+missing.length+' 座新城，获称号「'+journeyTitle+'」'}</small>
+   <small className={complete?'stamp':''}>{complete?'已获称号「'+journeyTitle+'」':'再访 '+missing.length+' 座新城，获称号「'+journeyTitle+'」'}</small>
   </div>
   <div className="album-filters">{filters.map((f,i)=><button key={f} aria-pressed={filter===i} onClick={()=>select(i)}>{f}</button>)}</div>
   <div className="seal-grid">{list.map(c=>{
@@ -84,7 +90,7 @@ export function Album({s,p,go}){
     <b>{c.name}</b>
    </button>
   })}</div>
-  <small className="center">{list.length?'点朱印赏画，点未访城池查看行程。':'三十二城皆有足迹。'}</small>
+  <small className="center">{list.length?'点朱印赏画，点未访城池查看行程。':'九州诸城皆有足迹。'}</small>
  </>
 }
 export function Print({s,p,back,previous,replace,panel}){

@@ -37,10 +37,10 @@ try{
  await page.locator('.identity').waitFor()
  await shot('map')
  await open()
- assert.equal(await page.locator('.seal-grid button').count(),32)
+ assert.equal(await page.locator('.seal-grid button').count(),cities.length)
  assert.equal(await page.locator('.stamped').count(),1)
  await click('未到访')
- assert.equal(await page.locator('.seal-grid button').count(),31)
+ assert.equal(await page.locator('.seal-grid button').count(),cities.length-1)
  await click('金陵城 · 未到访')
  await page.getByText('即刻启程').waitFor()
  await click('关闭')
@@ -74,7 +74,7 @@ try{
  await open()
  await page.locator('.toast').waitFor({state:'hidden'})
  await page.getByText(/已获称号「踏遍九州」/).waitFor()
- assert.equal(await page.locator('.stamped').count(),32)
+ assert.equal(await page.locator('.stamped').count(),cities.length)
  await page.setViewportSize({width:320,height:610})
  await shot('small')
  if(page.url().startsWith('http')){
@@ -82,7 +82,7 @@ try{
   await page.context().setOffline(true)
  }
  await click('筑城 · 已收录')
- for(let i=0;i<32;i++){
+ for(let i=0;i<cities.length;i++){
   assert.ok(await page.locator('.souvenir-picture').evaluate(async img=>{await img.decode();return img.naturalWidth>=350}))
   await click('下一幅')
  }
@@ -93,5 +93,5 @@ try{
  await open()
  assert.equal(await page.locator('.stamped').count(),1)
  assert.deepEqual(errors,[])
- console.log('PASS: 图鉴四印、离线抵达、原画下载、重载保留、32 幅逐张解码、满图称号、换人隔离')
+ console.log('PASS: 图鉴四印、离线抵达、原画下载、重载保留、全卷逐张解码、满图称号、换人隔离')
 }finally{await browser.close()}

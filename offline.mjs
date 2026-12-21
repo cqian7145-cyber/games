@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import {resolve,extname} from 'node:path'
 const imgs=fs.readdirSync('public').filter(f=>/^(town|world|ink|tale|hero|paint-).*\.(png|webp)$/.test(f))
 const files={}
+for(const f of fs.readdirSync('public/assets/pavilion'))if(/\.(webp|jpg|jpeg|png)$/i.test(f))imgs.push('assets/pavilion/'+f)
 for(const f of fs.readdirSync('public/assets/lantern'))if(f.endsWith('.webp'))imgs.push('assets/lantern/'+f)
 for(const f of JSON.parse(fs.readFileSync('public/assets/qilou/index.json','utf8'))){
  if(!f.endsWith('/standing.png'))imgs.push('assets/qilou/'+f)

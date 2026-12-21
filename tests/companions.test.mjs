@@ -11,10 +11,10 @@ function table(n){
  for(let i=1;i<n;i++)s=act(s,i,'seat',{table:s.tables[0].id})
  return play(s,0,'roll')
 }
-test('十地三十二城，旧档升级不重置行囊、文章、旅途',()=>{
- assert.equal(cities.length,32)
- assert.equal(new Set(cities.map(x=>x.name)).size,32)
- assert.equal(new Set(cities.map(x=>x.region)).size,10)
+test('十四地三十八城，旧档升级不重置行囊、文章、旅途',()=>{
+ assert.equal(cities.length,38)
+ assert.equal(new Set(cities.map(x=>x.name)).size,38)
+ assert.equal(new Set(cities.map(x=>x.region)).size,14)
  const old=act(fresh(),0,'start',{city:2,mode:1})
  delete old.guild;delete old.letters;delete old.tables
  old.players.forEach(p=>{delete p.stock;delete p.dice})

@@ -18,18 +18,18 @@ export default function World({s,me,p,go,reset,now,unread,run,panel}){
  const active=({dice:'dice',build:'sect',hero:'hero',train:'hero',sect:'sect',quest:'sect',news:'news',read:'news',editor:'news',history:'history',year:'history'})[panel?.kind]||'map'
  function update(z,x,y){
   const {clientWidth:w,clientHeight:h}=el.current
-  z=Math.min(4,Math.max(1,z))
+  z=Math.min(6,Math.max(1,z))
   const limit=(n,l)=>Math.max(-l,Math.min(l,n))
   camera.current={z,x:limit(x,w*(z-1)/2),y:limit(y,h*(z-1)/2)};set(camera.current)
  }
  function zoom(f,cx=0,cy=0){
-  const {x,y,z}=camera.current,n=Math.min(4,Math.max(1,z*f))
+  const {x,y,z}=camera.current,n=Math.min(6,Math.max(1,z*f))
   update(n,cx+(x-cx)*n/z,cy+(y-cy)*n/z)
  }
  function center(){
   const {clientWidth:w,clientHeight:h}=el.current
   if(cam.z>1)update(1,0,0)
-  else update(2.5,(50-pos(here.id)[0])*w*.025,(50-pos(here.id)[1])*h*.025)
+  else update(3,(50-pos(here.id)[0])*w*.03,(50-pos(here.id)[1])*h*.03)
  }
  const xy=e=>[e.clientX,e.clientY]
  function down(e){
@@ -72,7 +72,7 @@ export default function World({s,me,p,go,reset,now,unread,run,panel}){
   <button className="ql-map" aria-label="绮梦楼" onClick={()=>go('qilou')}><img src={art('decorations/lantern.png')} alt=""/><b>绮梦楼</b></button>
   <div className="map-buttons">
    <button className="dial" aria-label="城池一览" onClick={()=>go('atlas')}><MapPinned/></button>
-   <div className="zoom"><button aria-label="放大" disabled={cam.z===4} onClick={()=>zoom(1.35)}><Plus/></button><button aria-label="缩小" disabled={cam.z===1} onClick={()=>zoom(.74)}><Minus/></button></div>
+   <div className="zoom"><button aria-label="放大" disabled={cam.z===6} onClick={()=>zoom(1.35)}><Plus/></button><button aria-label="缩小" disabled={cam.z===1} onClick={()=>zoom(.74)}><Minus/></button></div>
    <button className="dial" aria-label="定位或复位" onClick={center}><LocateFixed/></button>
    <button className="atlas-shortcut work-shortcut" aria-label="镖局走镖" onClick={()=>go('work','escort')}><Flag/><b>镖局</b></button>
    <button className="atlas-shortcut work-shortcut" aria-label="六侠聚义堂" onClick={()=>go('council')}><Swords/><b>聚义</b></button>

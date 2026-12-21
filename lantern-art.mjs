@@ -60,7 +60,7 @@ for(const [i,[w,x,y,z,bottom,px,py]] of cuts.entries()){
 }
 const manifest={},active=new Set()
 const sources=fs.readdirSync('public',{recursive:true}).map(f=>f.replaceAll('\\','/'))
- .filter(f=>/^(?:(?:world|town|hero|ink|paint-|tale)[^/]*|assets\/(?:qilou|lantern)\/.+)\.(webp|png)$/i.test(f)&&!f.endsWith('/standing.png'))
+ .filter(f=>/^(?:(?:world|town|hero|ink|paint-|tale)[^/]*|assets\/(?:qilou|lantern|pavilion)\/.+)\.(webp|png)$/i.test(f)&&!f.endsWith('/standing.png'))
 for(const file of sources.sort()){
  const data=fs.readFileSync(path.join('public',file)),id=digest(data)
  const {width:w,height:h}=await sharp(data).metadata()

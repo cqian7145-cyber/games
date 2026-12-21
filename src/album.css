@@ -80,3 +80,5 @@
 @media(max-height:720px){.atlas-shortcut small{display:none}.atlas-shortcut{padding:6px 3px}}
 @media(max-height:600px){.atlas-shortcut{position:absolute;right:0;top:100%;margin-top:8px}.atlas-shortcut svg{display:none}}
 @media(max-height:510px){.atlas-shortcut{position:static;margin:0}}
+
+.pavilion.frontier{border-radius:50%;object-fit:cover;border:2px solid #d7b37c;box-shadow:0 1px 4px #27170880;background:#fff3cf}

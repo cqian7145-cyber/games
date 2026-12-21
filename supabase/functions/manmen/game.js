@@ -41,7 +41,7 @@ export function advance(s,now){
   if(p.titles.includes(journeyTitle)||visitedCities(p).length!==cities.length)continue
   p.titles.push(journeyTitle)
   const last=s.events.find(e=>e.type==='行旅'&&e.city!=null&&e.cast.includes(p.id))
-  const text=name(p.id)+' 集齐山河三十二印，获称号「'+journeyTitle+'」'
+  const text=name(p.id)+' 集齐山河'+cities.length+'印，获称号「'+journeyTitle+'」'
   s.events.unshift({date:last?.date??day(now),type:'成就',cast:[p.id],award:journeyTitle,text})
   news.push(text)
  }

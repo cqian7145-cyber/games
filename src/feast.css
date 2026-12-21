@@ -167,3 +167,18 @@
  .river-suite{overflow:visible}
  .feast-panel{max-height:92dvh}
 }
+
+.qh{display:flex;flex-direction:column;min-height:0;gap:10px}
+.qh-seat,.qh form,.qh-buttons{display:flex;align-items:center;gap:10px}
+.qh-seat{background:linear-gradient(125deg,#54736455,#36180b66);border-bottom:1px solid #eab2696b}
+.qh-seat img{width:35%;max-height:23dvh;object-fit:contain;object-position:bottom}
+.qh-seat b{display:block;font:26px var(--kai);color:#ffdc9b}
+.qh-buttons{gap:5px;flex-wrap:wrap;margin-top:7px}
+.qh-buttons button{font-size:14px;border:1px solid #a6744299;padding:4px 7px}
+.qh-buttons button[aria-pressed=true]{background:#663221;color:#ffdc8a}
+.qh-feed{overflow:auto;overscroll-behavior:contain;height:36dvh;min-height:75px;overflow-wrap:anywhere}
+.qh-feed p{margin:10px 2px;font:17px/1.6 var(--kai);white-space:pre-line}
+.qh-feed small{display:block;color:#e3bc7e}
+.qh form textarea{flex:1;min-width:0;resize:none;font-size:16px}
+.qh form .inn-btn{width:auto}
+@media(max-width:420px){.river-social{gap:1px}.river-social button{font-size:14px;gap:2px;white-space:nowrap}.river-social button svg{display:none}}

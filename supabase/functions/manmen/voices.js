@@ -1,4 +1,5 @@
 import {cast,item,bondOf,wares} from './qilou.js'
+import {roster,loreReply} from './pavilion.js'
 import {heroes} from './lore.js'
 import {scripts,wishes} from './storybook.js'
 import {clockwork,circle,finale} from './qinhuai.js'
@@ -31,7 +32,7 @@ export function factsFor(s,id,i,now){
  const p=s.players[id],f=bondOf(p,i),a=scripts[i],cup=s.feast?.cup
  const drank=cup&&(cup.id===id||cup.members?.includes(id))&&now>=cup.at&&now-cup.at<3600000
  const news=s.events.filter(e=>['行旅','成就','旧事','修炼'].includes(e.type)&&e.text).slice(0,3).map(e=>[e.date,e.text.slice(0,110)])
- return {hero:heroes[id].name,time:clockwork(now),drink:drank?cup.at:0,news,
+ return {roster,hero:heroes[id].name,time:clockwork(now),drink:drank?cup.at:0,news,
   society:circle(s,i,now),favor:f.favor,story:a.story.slice(0,f.chapter),ending:finale(p,i),
   answer:a.paths[f.answer]?.[0],wish:wishes[f.wish],gift:item(f.gift)?.name,moments:f.moments||[]}
 }
@@ -108,6 +109,8 @@ const subtle=[
 export function fallback(text,i,r,f){
  const a=portraits[i],who=address(r,i)
  const v={emotion:'gentle'}
+ const known=loreReply(text,f.hero)
+ if(known)return {...v,reply:known}
  const ask=preference(text,r)
  const match=text.match(/我(来自|家乡是|喜欢|爱好是|最近|正在|答应你|下次)([^，。！？\n]{1,45})/)
  if(match){
@@ -138,6 +141,7 @@ export function fallback(text,i,r,f){
  else if(/写.*诗|作诗|吟诗/.test(text)){v.reply=a.verse;v.poem=a.verse;v.emotion='think'}
  else if(/印象|怎样的人|什么样的人/.test(text))v.reply=r.impression||'我还想多听你说几回，再下这个断语。'
  else if(v.fact){v.reply='「'+v.fact+'」，记下了。'+(plain?'你慢慢说。':'这句可比台上的唱词好记。');v.impression=['听你说话，像在辨一段新曲，总肯把细处讲给我听。','你说起自己在意的事，连我都舍不得插嘴。','你有了念头，怕是恨不得立刻动身。','你肯把心事落成字，这一点我喜欢。','你慢慢说起这些时，倒像是坐定了喝茶。','你肯告诉我这些，我便多信你一分。'][i]}
+ else if(f.setting&&/这里|在做什么|穿的|在哪|衣服/.test(text))v.reply='在'+f.setting.place+'呀。这身'+f.setting.outfit+'，你倒看得仔细。'
  else if(plain)v.reply=scripts[i].question
  else {v.reply=[a.jest.replace(/^哥哥，/,who+'，'),scripts[i].question,a.miss,scripts[i].first][r.log.filter(x=>x.by==='我').length%4];v.emotion='tease'}
  return v
