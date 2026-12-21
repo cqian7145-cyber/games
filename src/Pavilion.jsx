@@ -113,6 +113,7 @@ export default function Pavilion({s,p,npc,select,now,run,close,chat,gifts,album,
  const details=bridal?line:privateBath?invitations[npc]:lines[npc]
  return <section className={'yx '+(bridal?'wedding ':'')+'yx-'+scene+(visible?' featured':'')+(night===1?' unlit':'')} aria-label={bridal?'花烛阁':'浴香阁'}>
   <div className="yx-mural" key={scene}>
+   {pool&&plate(scene,{className:'yx-bg-fill',sizes:'cover',alt:''})}
    {plate(scene,{className:'yx-bg',priority:true,preview:true,sizes:'cover',alt:rooms[scene]})}
    {pool&&anchors.map(([x,y],i)=><button key={i} className="yx-pin" style={{left:x+'%',top:y+'%'}} onClick={()=>choose(i)} aria-label={'走近'+cast[i].name}/>)}
   </div>
