@@ -33,6 +33,31 @@ const seals=sheet('study')
 for(const [i,[left,top]] of [[935,474],[1155,474],[1368,474],[947,690],[1174,679],[1390,679]].entries()){
  await sharp(seals).extract({left,top,width:208,height:221}).resize(144).webp({quality:87}).toFile(dir+'seal-'+i+'.webp')
 }
+// 新角色设定稿用像素坐标取景，避开邻格的水袖。高分辨率原稿不进入 PWA。
+const cuts=[
+ [590,610,912,1214,750,523,768],
+ [565,570,938,1228,706,570,709],
+ [572,578,969,1188,705,579,709],
+ [574,595,904,1169,736,617,749],
+ [575,580,908,1226,767,587,779],
+ [527,530,917,1216,709,574,717]
+]
+for(const [i,[w,x,y,z,bottom,px,py]] of cuts.entries()){
+ const raw=sheet('night'+i),sprites=sheet('act'+i)
+ const save=(img,name)=>img.webp({quality:92,smartSubsample:true}).toFile(dir+'night-'+i+'-'+name+'.webp')
+ const crop=(left,top,width,height)=>sharp(raw).extract({left,top,width,height})
+ await save(sharp(raw),'sheet')
+ await save(crop(0,0,w,1024),'portrait')
+ await save(crop(x,0,y-x,bottom),'front')
+ await save(crop(y,0,z-y,bottom),'side')
+ await save(crop(z,0,1536-z,bottom),'back')
+ await save(crop(px,py,1536-px,1024-py),'detail')
+ const {width,height}=await sharp(sprites).metadata()
+ for(let n=0;n<16;n++){
+  const left=Math.round(n%4*width/4)+3,top=Math.round(Math.floor(n/4)*height/4)+3
+  await save(sharp(sprites).extract({left,top,width:Math.floor(width/4)-6,height:Math.floor(height/4)-6}),n)
+ }
+}
 const manifest={},active=new Set()
 const sources=fs.readdirSync('public',{recursive:true}).map(f=>f.replaceAll('\\','/'))
  .filter(f=>/^(?:(?:world|town|hero|ink|paint-|tale)[^/]*|assets\/(?:qilou|lantern)\/.+)\.(webp|png)$/i.test(f)&&!f.endsWith('/standing.png'))

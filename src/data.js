@@ -44,6 +44,32 @@ async function api(route,q){
  if(!r.ok||result.error)throw Error(result.error||'联机失败，请再试一次')
  return result
 }
+// 本机试玩只在当前浏览器按角色分册，切换角色并不等于账号认证。
+export async function nightRequest(world,hero,q){
+ if(!isLocal()){
+  const result=await send({...q,type:'night'})
+  if(!result)throw Error('请重新登录')
+  return result
+ }
+ if(id!==hero)throw Error('席位已变更')
+ const {night}=await import('../supabase/functions/manmen/night.js')
+ const key='qinhuai-'+hero
+ const access=(rev,body)=>new Promise((resolve,reject)=>{
+  const tx=db.transaction('game',rev==null?'readonly':'readwrite')
+  const books=tx.objectStore('game'),get=books.get(key)
+  let result
+  get.onsuccess=()=>{
+   if(rev==null)result=get.result
+   else if((get.result?.rev||0)===rev){
+    books.put({body,rev:rev+1},key)
+    result=true
+   }
+  }
+  tx.oncomplete=()=>resolve(result)
+  tx.onabort=()=>reject(Error('未能读写本机笺册'))
+ })
+ return night({read:()=>access(),write:access},world,hero,q)
+}
 export async function send(q){
  if(mode==='server'){const res=await api('play',{...q,rev:q.type==='sync'?remoteRev:q.rev});if(res?.s)remoteRev=res.s.rev;return res}
  if(mode==='cloud'){

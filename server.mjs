@@ -1,3 +1,5 @@
+import {night} from './supabase/functions/manmen/night.js'
+import {gemini} from './supabase/functions/manmen/gemini.js'
 import {due} from './supabase/functions/manmen/assembly.js'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
@@ -24,6 +26,7 @@ if(!preview){
  if(keys.length!==6||keys.some((k,i)=>k.id!==i||typeof k.password!=='string'||k.password.length<16)||new Set(keys.map(k=>k.password)).size!==6)throw Error('六个角色需分别配置独立长口令')
  db=new DatabaseSync(path.join(data,'game.sqlite'))
  db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS game(id INTEGER PRIMARY KEY CHECK(id=1), body TEXT NOT NULL); CREATE TABLE IF NOT EXISTS daily(day TEXT PRIMARY KEY, body TEXT NOT NULL)')
+ db.exec('CREATE TABLE IF NOT EXISTS npc_books(hero INTEGER PRIMARY KEY,rev INTEGER NOT NULL,body TEXT NOT NULL)')
  const saved=db.prepare('SELECT body FROM game WHERE id=1').get()
  game=saved?JSON.parse(saved.body):fresh()
  if(process.argv[2]==='--restore'){
@@ -57,7 +60,7 @@ createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost'),uri=url.pathname
  res.setHeader('Cache-Control','no-store')
  res.setHeader('X-Content-Type-Options','nosniff')
- res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' wss://generativelanguage.googleapis.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
  if(uri==='/api/mode')return reply(200,{private:!preview})
  const token=req.headers.cookie?.match(/(?:^|; *)mm=([\w-]+)/)?.[1],session=sessions.get(token)
  const auth=session&&session.end>Date.now()
@@ -78,6 +81,21 @@ createServer(async(req,res)=>{
    }
    if(uri==='/api/logout'){sessions.delete(token);res.setHeader('Set-Cookie','mm=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');return reply(200,{ok:true})}
    if(!auth)return reply(401,{error:'请凭令入门'})
+   if(uri==='/api/play'&&q.type==='night'){
+    const id=session.id
+    const store={
+     read(){
+      const row=db.prepare('SELECT rev,body FROM npc_books WHERE hero=?').get(id)
+      return row&&{rev:row.rev,body:JSON.parse(row.body)}
+     },
+     write(rev,body){
+      const value=JSON.stringify(body)
+      return rev?db.prepare('UPDATE npc_books SET rev=rev+1,body=? WHERE hero=? AND rev=?').run(value,id,rev).changes:
+       db.prepare('INSERT OR IGNORE INTO npc_books VALUES(?,1,?)').run(id,value).changes
+     }
+    }
+    return reply(200,await night(store,game,id,q,gemini(k=>process.env[k])))
+   }
    if(uri==='/api/play'&&q.type==='compose'){
     if(session.lastAI>Date.now()-30000)throw Error('请稍后再请史官执笔')
     session.lastAI=Date.now()

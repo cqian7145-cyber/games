@@ -1,5 +1,6 @@
 import {assemble,due,closeDue,donation} from '../supabase/functions/manmen/assembly.js'
 import {visit} from '../supabase/functions/manmen/qilou.js'
+import {witness} from '../supabase/functions/manmen/qinhuai.js'
 import {provisions,service,missions,transactions} from './economy.js'
 import {heroes,cities,stats,encounters,day,volume,categories,tales,travel,fare,acts,quests,festival} from './lore.js'
 import { upgrade, built, odds, tableView, sharedAction, diceAction } from './companions.js'
@@ -90,6 +91,7 @@ export function dispatch(source,id,q,now=Date.now(),rand=Math.random){
      (x.id===id||x.qilou.reservation.room===room||x.qilou.reservation.npc===q.npc)),'席位或艺人已约，请稍候再试')
    }
    msg=visit(p,q,now)
+   if(['mediate','concert','gift'].includes(q.action))witness(s,p,q,now)
    if(['solo','dance','qin','concert','requestSong'].includes(q.action)){
     s.showtime={host:id,at:now,npc:q.action==='qin'?0:q.action==='dance'?2:q.npc,ensemble:q.action==='concert',song:q.action==='requestSong'?q.items[0]:0}
    }

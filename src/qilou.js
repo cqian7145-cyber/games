@@ -7,6 +7,9 @@ import {modeName} from './data.js'
 import {day} from './lore.js'
 import './qilou.css'
 import {Plate,panelArt} from './Plate.jsx'
+import {Night,Life} from './Night.js'
+import {finale} from '../supabase/functions/manmen/qinhuai.js'
+import {portraits} from '../supabase/functions/manmen/voices.js'
 import {Rendezvous,Gallery,Mood,Poetry,Programme,Theatre} from './Salon.jsx'
 import {keepsakes,suites,tracks} from '../supabase/functions/manmen/qilou.js'
 
@@ -42,20 +45,23 @@ function Roster({selected,p,open,all=false}){
  }))
 }
 function Bill({order,npc,p,confirm,close,busy}){
+ const [publicGift,publish]=useState(false)
  const {action,items,total}=order,fee=quote(npc,action,items)
  const swap=p.qilou?.host!=null&&p.qilou.host!==npc&&action==='call'
  return row('ql-shade',h('div',{role:'alertdialog','aria-label':'确认银两支出','aria-modal':true,className:'ql-bill'},
   prop('silver'),h('h2',null,'请过目'),note(cast[npc].name+' · '+modeName()),
   h('p',null,fee.name),swap&&note('此席将换下'+cast[p.qilou.host].name+'，原席酒菜一并撤下。'),
   action==='meal'&&note('本单酒菜将替换上一桌。'),
+  action==='gift'&&h('label',{className:'nt-mark'},h('input',{type:'checkbox',checked:publicGift,onChange:e=>publish(e.target.checked)}),'公开赠礼 · 六侠及同席姑娘可知'),
   row('ql-cost',h('span',null,'本次支出'),h('strong',null,money(total))),
   note('现有 '+money(p.silver)+(p.silver>=total?'　余 '+money(p.silver-total):'　银两不足')),
-  row('ql-actions',btn('暂缓',close,'',{disabled:busy}),btn(busy?'正在落账…':'确认支付',confirm,'ql-red',{autoFocus:true,disabled:busy||p.silver<total}))))
+  row('ql-actions',btn('暂缓',close,'',{disabled:busy}),btn(busy?'正在落账…':'确认支付',()=>confirm(publicGift),'ql-red',{autoFocus:true,disabled:busy||p.silver<total}))))
 }
 
-export default function Qilou({s,p,run,notify,back,now}){
+export default function Qilou({s,p,run,notify,back,now,panel}){
+ const fromMail=panel?.arg==='npc-mail'
  const [scene,locate]=useState('exterior'),[npc,select]=useState(1),[page,show]=useState('tour')
- const [modal,pop]=useState(''),[cart,put]=useState([]),[tag,choose]=useState('菜')
+ const [modal,pop]=useState(fromMail?'correspondents':''),[cart,put]=useState([]),[tag,choose]=useState('菜')
  const [order,ask]=useState(null),[busy,setBusy]=useState(false),lock=useRef(false)
  const [record,reply]=useState(null),[sound,music]=useState(false),[detail,zoom]=useState('')
  const cue=useCue()
@@ -100,6 +106,8 @@ export default function Qilou({s,p,run,notify,back,now}){
   if(watch)attend(null)
   else if(order)ask(null)
   else if(sound)music(false)
+  else if(fromMail&&modal==='correspondents')back()
+  else if(modal==='mail')pop('correspondents')
   else if(modal)pop('')
   else if(detail)zoom('')
   else if(page==='night')meet(npc)
@@ -188,7 +196,7 @@ export default function Qilou({s,p,run,notify,back,now}){
    row('ql-start',h('h1',null,'秦淮风月'),h('p',null,'金陵第一楼 · 一水灯火，六曲待知音。'),
     row('ql-actions',action('登楼赴宴',()=>move('welcome'),true),action('直入大厅',()=>move('main-hall')))))
   if(hall)return row('ql-hall',roster(true),
-   row('salon-river',action('花魁诗会',()=>pop('poetry')),action('庭院夜话',()=>move('garden')),live&&action('同赏 · 入场',()=>join(live),true)),
+   row('salon-river',action('帘后闲谈',()=>pop('life')),action('花魁诗会',()=>pop('poetry')),action('庭院夜话',()=>move('garden')),live&&action('同赏 · 入场',()=>join(live),true)),
    row('ql-dock',
    action('听曲点乐',()=>pop('programme')),action('二楼雅间',()=>pop('booking')),
    action('花烛阁',()=>move('entrance')),action('游楼',()=>pop('places'))))
@@ -228,13 +236,14 @@ export default function Qilou({s,p,run,notify,back,now}){
       record.action==='call'&&action('摆一桌酒菜',()=>openMenu('菜'),true),
       action('继续',()=>reply(null))):
      row('ql-options',
+      action('促膝夜谈',()=>pop('chat'),true),
       action(row('ql-service','闲谈',note(f.talkDay===day(now)?'今日已叙':'免费')),()=>request('talk')),
       ...services(npc).slice(0,5).map(x=>x.key==='call'&&host? action('散席',()=>request('leave')):
        btn(row('ql-service',prop(actionProps[x.key]||woman.favorite),x.key==='solo'?woman.art+'独演':x.name,note(money(x.price))),()=>request(x.key),x.key==='call'?'ql-red':'',{key:x.key,disabled:busy})),
       action('酒菜',()=>openMenu('菜')),action('赠礼',()=>openMenu('礼')),action('江湖耳报',()=>request('news')),
       action('画册',()=>pop('gallery')),action('听曲点乐',()=>pop('programme')),action(seated?'回到雅间':'雅间预约',()=>seated?reply({action:'reserve',pose:'sit',text:'香还未燃尽。坐下再说两句吧。',title:suites[booking.room]}):pop('booking')),
-      action('打趣',()=>reply({action:'jest',pose:'smile',text:['你若再乱拨我的琴，就罚你替我调弦。','你把这句话，对楼里几个人说过？','偷学我的舞步，要拜师的。','油嘴滑舌，罚你对一联。','茶都凉了，还在编故事呢？','花言巧语，我只信半句。'][npc]})),
-      action('悄悄话',()=>reply({action:'secret',pose:'shy',text:'你竟还记得？那夜的事，还以为只有我放在心上。'})),
+      action('打趣',()=>reply({action:'jest',pose:'smile',text:portraits[npc].jest})),
+      action('悄悄话',()=>reply({action:'secret',pose:'shy',text:portraits[npc].miss})),
       action('花园私语',privateScene),
       action('往事'+(storyReady?' · 新':''),()=>pop('story'),storyReady),
       unlock&&action(f.night?'返回花烛阁':'花烛帖',enterNight,true),
@@ -244,7 +253,7 @@ export default function Qilou({s,p,run,notify,back,now}){
  function nightView(){
   const line=detail?details[detail][1]:night===1?'月光照进空阁。案上压着她的花笺，“你若来了，请为我点一对花烛。”':
    night===2?'她推门进来，与你并肩坐下。今夜只许一个心愿，你愿留下哪一句？':
-    '“'+wishes[f.wish]+'。”'+a.end
+    '“'+wishes[f.wish]+'。”'+a.end+' '+(finale(p,npc)?.text||'')
   return row('ql-night',
    night===1&&btn('点灯',()=>request('light'),'ql-hot', {disabled:busy}),
    night===3&&row('ql-detail-links',...Object.entries(details).map(([k,[label]])=>btn(label,()=>zoom(k),detail===k?'is-on':'',{key:k}))),
@@ -272,8 +281,13 @@ export default function Qilou({s,p,run,notify,back,now}){
     btn('确认酒菜 · '+money(total),()=>request('meal',cart),'ql-red',{disabled:!total})))
  }
  function overlay(){
-  const title={poetry:'花魁诗会',booking:'二楼雅间',programme:'听曲点乐',gallery:woman.name+' · 秦淮画册',performer:cast[focus].name+' · 秦淮画册',places:'绮梦楼舆图',story:playerName+' · 往事',guests:'六姝花名册',menu:tag==='礼'?'赠礼予'+playerName:'川味酒席',ledger:'绮梦楼账簿'}[modal]
+  if(modal==='life')return h(Life,{s,p,run,now,close:cancel,open:i=>{meet(i);pop('chat')},
+   concert:i=>{meet(i);ask({type:'qilou',npc:i,action:'concert',items:[],total:quote(i,'concert').price,sequence:p.sequence})}})
+  if(modal==='chat'||modal==='mail')return h(Night,{key:p.id+'-'+npc,npc,s,p,run,mail:modal==='mail',close:cancel,
+   offer:({action,items})=>{pop('');if(action==='tour')move('welcome');else request(action,items)}})
+  const title={correspondents:'飞鸿传书 · 绮梦楼',poetry:'花魁诗会',booking:'二楼雅间',programme:'听曲点乐',gallery:woman.name+' · 秦淮画册',performer:cast[focus].name+' · 秦淮画册',places:'绮梦楼舆图',story:playerName+' · 往事',guests:'六姝花名册',menu:tag==='礼'?'赠礼予'+playerName:'川味酒席',ledger:'绮梦楼账簿'}[modal]
   let body
+  if(modal==='correspondents')body=row('ql-list',...cast.map((c,i)=>btn(row('ql-item',face(i),h('b',null,c.name),note(c.title),h('span',null,'写信')),()=>{select(i);pop('mail')},'',{key:c.key})))
   if(modal==='gallery'||modal==='performer')body=h(Gallery,{npc:modal==='performer'?focus:npc})
   if(modal==='poetry')body=h(Poetry,{s,p,run})
   if(modal==='programme'||modal==='booking')body=row('salon-order',
@@ -291,7 +305,7 @@ export default function Qilou({s,p,run,notify,back,now}){
    body=row('ql-list',note(modeName()+' · 现银 '+money(p.silver)),rows.length?rows.map((x,i)=>h('div',{className:'ql-entry',key:i},day(x.at)+'　'+x.label.slice(6),note(money(x.delta)+'　余 '+money(x.balance)))):'尚无花费')
   }
   return row('ql-shade',h('section',{className:'ql-sheet',role:'dialog','aria-label':title},
-   row('ql-name',modal==='guests'&&img(art('ui/plaque.webp'),'ql-plaque'),h('strong',null,title),btn('收起',()=>pop(''))),body))
+   row('ql-name',modal==='guests'&&img(art('ui/plaque.webp'),'ql-plaque'),h('strong',null,title),btn('收起',cancel)),body))
  }
  return h('div',{className:'ql '+page+' scene-'+scene+(night?' lit-'+night:''),'aria-busy':busy},
   h(Plate,{className:'ql-bg',src:background(),alt:'',priority:true,preview:true,sizes:'cover'}),
@@ -305,5 +319,5 @@ export default function Qilou({s,p,run,notify,back,now}){
   h(Music,{open:sound,onClose:()=>music(false),notify}),
   modal&&overlay(),
   watch&&h(Theatre,{show:watch,now,cue,close:()=>attend(null)}),
-  order&&h(Bill,{order,npc,p,busy,confirm:()=>settle(order),close:()=>ask(null)}))
+  order&&h(Bill,{order,npc,p,busy,confirm:publicGift=>settle({...order,publicGift}),close:()=>ask(null)}))
 }

@@ -1,4 +1,7 @@
 import {due} from './assembly.js'
+import {night} from './night.js'
+import {notebook} from './notebook.js'
+import {gemini} from './gemini.js'
 import { createClient } from 'npm:@supabase/supabase-js@2.112.3'
 import {compose} from './scribe.js'
 import { dispatch, fresh, view, publicArchive } from './game.js'
@@ -44,6 +47,11 @@ Deno.serve(async req=>{
    const {data:row,error:loadError}=await db.from('mm_world').select('*').eq('id',1).single()
    if(loadError)throw Error('无法读取六侠存档')
    const old=row.body||fresh()
+   if(q.type==='night'){
+    try{
+     return json(await night(notebook(db,user.id,id),old,id,q,gemini((k:string)=>Deno.env.get(k))))
+    }catch(e){return json({error:e instanceof Error?e.message:'夜谈暂不可用'})}
+   }
    if(q.type==='backup'){
     if(id!==0)throw Error('仅史官可操作')
     return json({backup:await images(publicArchive(old),false)})

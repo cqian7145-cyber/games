@@ -1,0 +1,65 @@
+import {localBrowser,restrictPage} from './local-browser.mjs'
+import assert from 'node:assert/strict'
+
+const browser=await localBrowser()
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ await restrictPage(page)
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(6000)
+ const click=label=>page.getByRole('button',{name:label,exact:true}).last().click()
+ const enter=async()=>{
+  await click('绮梦楼')
+  await click('直入大厅')
+  await click('柳如烟')
+  await click('促膝夜谈')
+  await page.locator('.nt-messages').waitFor()
+ }
+ async function say(text){
+  await page.getByLabel('对她说').fill(text)
+  await click('发送')
+  await page.locator('.nt-mine').getByText(text,{exact:true}).last().waitFor()
+ }
+ async function check(){
+  const report=await page.locator('.nt,.nt-body,.nt-scroll,.nt-pick').evaluateAll(nodes=>nodes.filter(el=>el.scrollWidth>el.clientWidth+2).map(el=>el.className))
+  assert.deepEqual(report,[])
+  await page.locator('.nt img').evaluateAll(nodes=>Promise.all(nodes.map(img=>img.decode())))
+ }
+ await page.goto(process.env.URL||'http://127.0.0.1:5293/',{waitUntil:'networkidle'})
+ await enter()
+ await say('以后叫我老公')
+ await say('想我没？')
+ await page.locator('.nt-messages article').last().getByText(/老公/).waitFor()
+ await check()
+ await click('称呼')
+ assert.equal(await page.getByRole('button',{name:'老公',exact:true}).getAttribute('aria-pressed'),'true')
+ await click('心事')
+ await check()
+ await click('红笺')
+ await click('请她题诗')
+ await click('发送')
+ await click('收入红笺')
+ await click('红笺')
+ await page.getByText('私藏 · 1 首').waitFor()
+ await click('夜谈')
+ await page.getByText('再等等').waitFor()
+ await click('再等等')
+ await page.setViewportSize({width:320,height:660})
+ await check()
+ await say('给我来一壶女儿红')
+ await click('查看账单 · 十年女儿红 58 两')
+ await click('暂缓')
+ await click('促膝夜谈')
+ await page.locator('.nt-messages').waitFor()
+ await click('返回')
+ await click('‹ 返回')
+ await click('帘后闲谈')
+ await check()
+ await click('听一听')
+ await page.getByText('已听完').waitFor()
+ await page.setViewportSize({width:1280,height:800})
+ await check()
+ assert.deepEqual(errors,[])
+ console.log('夜谈 · 320/390/1280 布局、改口、题诗入藏、账单、旁听通过')
+}finally{await browser.close()}

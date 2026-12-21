@@ -27,7 +27,9 @@ export function Rendezvous({npc}){
 export function Gallery({npc}){
  const [n,set]=useState(0)
  const pics=[['临水回眸','seat-'+npc],['凭栏背影','back-'+npc],['赤足 · 花岸','toe-'+npc+'-0'],['赤足 · 汀石','toe-'+npc+'-1'],['足底 · 拾级','sole-'+npc+'-0'],['足底 · 小憩','sole-'+npc+'-1'],
-  ...['起舞','转身','踏水','归舟'].map((t,j)=>[t,'dance-'+npc+'-'+j]),...moods.map((t,j)=>[t,'face-'+npc+'-'+j])]
+  ...moods.map((t,j)=>[t,'face-'+npc+'-'+j]),
+  ...['夜谈近像','正面','侧影','背面','衣饰','设定全卷'].map((t,j)=>[t,'night-'+npc+'-'+['portrait','front','side','back','detail','sheet'][j]]),
+  ...['倾听','开怀','羞怯','调笑','讶异','嗔怪','思量','含泪','行礼','敬酒','斟茶','侧耳','轻语','放歌','回眸','献艺'].map((t,j)=>['夜 · '+t,'night-'+npc+'-'+j])]
  const [title,key]=pics[n]
  return <div className="salon-gallery">
   <Plate priority key={key} sizes="(max-width:600px) 90vw, 460px" alt={cast[npc].name+' · '+title} src={panelArt(key)}/>

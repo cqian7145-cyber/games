@@ -1,0 +1,82 @@
+/* 秦淮夜谈 · 灯下立轴与往来手笺 */
+.ql .nt{position:absolute;inset:calc(var(--t) + 3%) 3% calc(var(--s) + 3%);margin:auto;max-width:970px;max-height:810px;min-height:0;display:grid;grid-template-columns:minmax(240px,38%) minmax(0,1fr);background:linear-gradient(145deg,#351b23,#1e1018 50%,#31191c);border:1px solid #c79461;box-shadow:0 0 0 100vmax #11080ac9,inset 0 0 0 5px #261115,inset 0 0 0 6px #cb9d6850;z-index:6;overflow:hidden;line-height:1.6;font-size:17px;color:#fff0de;pointer-events:auto;isolation:isolate}
+.ql .nt-art{position:relative;min-height:0;overflow:hidden;background:#bc9170}
+.ql .nt-cover{width:100%;height:100%;object-fit:cover;object-position:54% 32%}
+.ql .nt-sign{position:absolute;inset:auto 0 0;padding:30% 9% 11%;background:linear-gradient(transparent,#210c1699 44%,#1c0c17f5);text-shadow:0 2px 8px #1d0e16}
+.ql .nt-sign strong{display:block;font:normal 42px/1.7 var(--kai);letter-spacing:.17em}
+.ql .nt-body,.ql .nt-live,.ql .nt-life{min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px;padding:clamp(14px,3vw,30px)}
+.ql .nt-body{overflow:auto}
+.ql .nt small{font-size:14px;color:#d8b694;line-height:1.45}
+.ql .nt h3{font-size:19px;font-weight:400;margin:14px 0 4px;color:#f9d294;letter-spacing:.06em}
+.ql .nt button,.ql .nt select{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 10px;min-height:40px;font:inherit;font-size:16px;border:1px solid #c69b6945;background:#ffd59307;color:#ebc591;border-radius:4px;cursor:pointer;white-space:nowrap}
+.ql .nt button:hover,.ql .nt button[aria-pressed=true]{background:#af674327;color:#fff0d8;border-color:#d7a563}
+.ql .nt button.nt-send,.ql .nt .nt-offer{background:linear-gradient(#a94437,#812c28);border-color:#da975c;color:#fff4d4;padding-inline:14px}
+.ql .nt-top,.ql .nt-status,.ql .nt-summary,.ql .nt-pick,.ql .nt-write,.ql .nt-pair{display:flex;align-items:center;gap:8px;min-width:0}
+.ql .nt-top{justify-content:space-between;border-bottom:1px solid #b88e6040;padding-bottom:6px}
+.ql .nt-top strong{font-size:21px;color:#fae3bc;letter-spacing:.1em}
+.ql .nt-top button{border-color:transparent;background:none;padding:4px}
+.ql .nt-status{gap:14px}
+.ql .nt-status b{display:block;letter-spacing:.08em;font-weight:normal}
+.ql .nt-state,.ql .nt-pair img{width:68px;height:68px;object-fit:cover;border-radius:50%;border:1px solid #d1a572}
+.ql .nt-pick{flex-wrap:wrap;gap:5px}
+.ql .nt-pick button{flex:1 0 auto}
+.ql .nt-body>.nt-pick{flex-wrap:nowrap}
+.ql .nt-body>.nt-pick button{border:none;border-radius:0;border-bottom:2px solid transparent;background:none;padding:5px 2px}
+.ql .nt-body>.nt-pick button[aria-pressed=true]{border-color:#df6d59;color:#ffdfa3}
+.ql .nt-scroll{overflow:auto;overscroll-behavior:contain;min-height:90px;flex:1;scrollbar-width:thin;scrollbar-color:#9d6649 transparent;user-select:text;overflow-wrap:anywhere;white-space:pre-line;padding:0 5px 12px 0}
+.ql .nt-scroll p{margin:4px 0 10px}
+.ql .nt-messages article{margin:9px 15% 14px 0}
+.ql .nt-messages .nt-mine{margin:9px 0 14px 15%;text-align:right}
+.ql .nt-messages p{background:#fae1b80e;border-left:2px solid #c1845f;padding:8px 12px;text-align:left;margin:3px 0}
+.ql .nt-mine p{background:#746a5b28;border:0;border-right:2px solid #829d91}
+.ql .nt-messages button{font-size:14px;min-height:34px;white-space:normal}
+.ql .nt-write{align-items:stretch}
+.ql .nt textarea,.ql .nt input,.ql .nt select{width:100%;min-width:0;margin:0;padding:9px 11px;resize:none;font:16px/1.45 var(--kai);color:#fff2db;background:#1a0f14;border:1px solid #93633f;user-select:text;border-radius:3px;outline-color:#e5b673}
+.ql .nt textarea::placeholder,.ql .nt input::placeholder{color:#c8a99b}
+.ql .nt-settings input,.ql .nt-settings select,.ql .nt-settings .nt-pick{margin:6px 0 12px}
+.ql .nt-settings small{display:block}
+.ql .nt-invite p{margin:12px 0 20px}
+.ql .nt [role=alert]{color:#ffb19a}
+.ql .nt [role=status]{color:#ecd49e}
+.ql .nt-life{max-width:610px}
+.ql .nt-life article{padding:6px 0 18px;border-bottom:1px solid #bc936249}
+.ql .nt-pair{margin:12px 0;align-items:start}
+.ql .nt-pair button{padding:0;border:0;border-radius:50%}
+.ql .nt-pair b{color:#ebc08a;font-weight:400}
+.ql .nt-pair img{width:52px;height:52px}
+.ql .nt-pair p{flex:1;margin:2px 0}
+.ql .nt-life .nt-pick{margin-top:10px}
+.ql .nt-live{flex:1;padding:0}
+.ql .nt-active .nt-status{flex-direction:column;text-align:center}
+.ql .nt-active .nt-state{width:min(23vh,220px);height:min(23vh,220px);box-shadow:0 0 34px #bd674445}
+.ql .nt-wave{height:34px;display:flex;justify-content:center;align-items:center;gap:5px}
+.ql .nt-wave i{display:block;width:3px;border-radius:2px;height:calc(4px + 29px * var(--k) * var(--vol,0));transition:height .1s;background:#ffc688}
+.ql .nt-summary{flex-wrap:wrap}
+.ql .nt-summary small{flex:1}
+.ql .nt-summary button{font-size:14px;padding:4px 8px}
+.ql .nt-mark{display:flex;gap:7px;align-items:center;justify-content:center;color:#ecc393;font-size:15px;min-height:40px}
+.ql .nt-mark input{width:18px;height:18px;accent-color:#b33f2f}
+@media(max-width:680px){
+ .ql .nt{display:flex;flex-direction:column;inset:var(--t) 0 var(--s);max-height:none;font-size:16px}
+ .ql .nt-art{position:absolute;top:57px;left:18px;width:69px;height:69px;border-radius:50%;box-shadow:0 0 0 1px #d1a572}
+ .ql .nt-sign,.ql .nt-active .nt-art{display:none}
+ .ql .nt-body,.ql .nt-life{gap:6px;padding:8px 14px 14px;flex:1}
+ .ql .nt-status{min-height:70px;padding:0 3px 0 85px;justify-content:space-between;gap:6px;flex-direction:row-reverse}
+ .ql .nt-status .nt-state{width:62px;height:62px;border-radius:8px}
+ .ql .nt-active .nt-status{padding:0;flex-direction:column;min-height:auto}
+ .ql .nt-top{padding-bottom:3px}
+ .ql .nt small{font-size:13px}
+ .ql .nt-pick button{font-size:15px}
+ .ql .nt-messages article{margin-right:8%}
+ .ql .nt-messages .nt-mine{margin:10px 0 10px 8%}
+}
+@media(max-height:560px){
+ .ql .nt{inset:var(--t) 0 var(--s)}
+ .ql .nt-body,.ql .nt-life{padding:6px 12px;gap:3px}
+ .ql .nt-status,.ql .nt-art{display:none}
+ .ql .nt{grid-template-columns:minmax(0,1fr)}
+ .ql .nt-top,.ql .nt-body>.nt-pick{min-height:40px}
+ .ql .nt-active .nt-status{display:flex;flex-direction:row;justify-content:center}
+ .ql .nt-active .nt-state{height:48px;width:48px}
+ .ql .nt-live{min-height:145px}
+}

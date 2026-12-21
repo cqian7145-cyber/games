@@ -84,7 +84,7 @@ export function Panels(ctx){
  }
  if(kind==='inbox'){
   const req=s.requests.filter(x=>x.to===me&&!x.done&&s.articles.some(a=>a.id===x.article&&a.status==='published'&&x.rev===a.rev))
-  return <><Mailbox {...ctx}/><Label>助阵邀请 · {req.length}</Label>{req.map(r=><button className="row" key={r.id} onClick={()=>go('read',r.article)}><Face id={r.from}/>{name(r.from)} 邀你助阵　{s.articles.find(a=>a.id===r.article)?.title}</button>)}
+  return <><button className="row" onClick={()=>go('qilou','npc-mail')}><Feather/>飞鸿传书 · 绮梦楼</button><Mailbox {...ctx}/><Label>助阵邀请 · {req.length}</Label>{req.map(r=><button className="row" key={r.id} onClick={()=>go('read',r.article)}><Face id={r.from}/>{name(r.from)} 邀你助阵　{s.articles.find(a=>a.id===r.article)?.title}</button>)}
   <Label>未读公告 · {unread.length}</Label>{unread.map(a=><button className="row" key={a.id} onClick={()=>go('read',a.id)}><Mail/>{a.title}</button>)}
 
   <button className="btn" onClick={()=>go('news')}>江湖公告</button></>

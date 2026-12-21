@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost blob: data: https://nykboqpomkmrxskhnpfn.supabase.co; font-src 'self' data:; media-src 'self' asset: http://asset.localhost blob: data:; connect-src 'self' ipc: http://ipc.localhost https://nykboqpomkmrxskhnpfn.supabase.co wss://nykboqpomkmrxskhnpfn.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost blob: data: https://nykboqpomkmrxskhnpfn.supabase.co; font-src 'self' data:; media-src 'self' asset: http://asset.localhost blob: data:; connect-src 'self' wss://generativelanguage.googleapis.com ipc: http://ipc.localhost https://nykboqpomkmrxskhnpfn.supabase.co wss://nykboqpomkmrxskhnpfn.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"
     }
   },
   "bundle": {

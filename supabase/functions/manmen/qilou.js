@@ -37,7 +37,7 @@ export const services = i=>[
  ['call','点名陪席',cast[i].fee,5],['wine','邀约饮酒',20,2],['qin','听琴一曲',30,3],
  ['dance','共赏歌舞',50,4],['solo',cast[i].art+' · '+cast[i].song,48,5],
  ['talk','闲谈',0,0],['choice','应答',0,0],['news','江湖耳报',0,0],['story','往事',0,0],
- ['invite','赴花烛之约',0,0],['light','点燃花烛',0,0],['vow','月下寄语',0,0],['leave','散席',0,0]
+ ['mediate','从中说和',0,0],['invite','赴花烛之约',0,0],['light','点燃花烛',0,0],['vow','月下寄语',0,0],['leave','散席',0,0]
 ].map(([key,name,price,gain])=>({key,name,price,gain}))
 const ensure=(ok,msg)=>{if(!ok)throw Error(msg)}
 
@@ -128,6 +128,10 @@ export function visit(p,q,now){
   delete f.night
   if(house.host===i)delete house.host
   if(house.diner===i){house.table=[];delete house.diner}
+ }
+ if(['gift','meal','concert','choice','story','vow','requestSong','solo','wine','reserve'].includes(action)){
+  const memory=action==='story'?'说起第'+f.chapter+'段往事':action==='choice'?'闲谈应答'+(answer+1):name
+  f.moments=[{at:now,memory},...(f.moments||[])].slice(0,12)
  }
  const before=f.favor
  f.favor=Math.min(100,before+increase)
