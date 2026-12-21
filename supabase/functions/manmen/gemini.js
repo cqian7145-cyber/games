@@ -7,6 +7,7 @@ export function gemini(env,request=fetch){
  if(!key&&!deepseekKey)return null
  const textModel=env('GEMINI_TEXT_MODEL')||'gemini-3.5-flash-lite'
  const deepseekModel=env('DEEPSEEK_MODEL')||'deepseek-flash'
+ const textProvider=(env('NPC_TEXT_PROVIDER')||'gemini').toLowerCase()
  const liveModel='models/'+(env('GEMINI_LIVE_MODEL')||'gemini-live-1')
  async function post(route,payload){
   try{
@@ -62,17 +63,27 @@ export function gemini(env,request=fetch){
   intent:{...str,enum:['none','order','perform','concert','tour']},item:str}
  return {
   async generate(system,text){
-   // Prefer DeepSeek for NPC text; retain Gemini as a fallback when no DeepSeek key is configured.
+   // Gemini is the default NPC text provider. DeepSeek is an explicit option and a fallback.
+   if(textProvider==='deepseek'){
+    if(!deepseekKey)throw Error('已选择 DeepSeek，但未配置 DEEPSEEK_API_KEY')
+    return await deepseek(system,text)
+   }
+   if(key){
+    try{
+     const body=await post('models/'+encodeURIComponent(textModel)+':generateContent',{
+      systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text}]}],
+      generationConfig:{maxOutputTokens:1600,responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties}}
+     })
+     const value=JSON.parse(body.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))
+     if(value&&typeof value==='object'&&!Array.isArray(value))return value
+     throw Error('回笺未写完整，请重试')
+    }catch(error){
+     if(!deepseekKey)throw error
+     return await deepseek(system,text)
+    }
+   }
    if(deepseekKey)return await deepseek(system,text)
-   const body=await post('models/'+encodeURIComponent(textModel)+':generateContent',{
-    systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text}]}],
-    generationConfig:{maxOutputTokens:1600,responseMimeType:'application/json',responseSchema:{type:'OBJECT',properties}}
-   })
-   try{
-    const value=JSON.parse(body.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))
-    if(value&&typeof value==='object'&&!Array.isArray(value))return value
-   }catch{}
-   throw Error('回笺未写完整，请重试')
+   throw Error('未配置可用的文字模型 API Key')
   },
   async grant(system,voiceName){
    if(!key)throw Error('实时语音仍需配置 GEMINI_API_KEY')
